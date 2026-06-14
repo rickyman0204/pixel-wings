@@ -1,0 +1,23 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.python/
+.uv_python/
+
+# Game backups
+备份_*/
+pixel_wings_backup_*.py
+
+# Save data
+save_data.json
+
+# Crash logs
+crash.log
+
+# Windows shortcuts
+*.lnk
+
+# Misc
+*.log
