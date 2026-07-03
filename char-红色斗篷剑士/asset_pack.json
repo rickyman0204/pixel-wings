@@ -1,0 +1,34 @@
+{
+  "character": {
+    "characterId": "char-红色斗篷剑士",
+    "characterName": "红色斗篷剑士",
+    "style": "pixel art game sprite, consistent character design, clean silhouette, game-ready",
+    "viewpoint": "front-facing full-body",
+    "palette": "",
+    "seed": "423487825",
+    "createdAt": "2026-06-26T04:23:10.959Z",
+    "updatedAt": "2026-06-26T04:23:10.959Z"
+  },
+  "size": "512x512",
+  "directions": {
+    "front": {
+      "sets": {
+        "idle": {
+          "frames": [
+            "C:\\Users\\Admin\\Documents\\plane game\\char-红色斗篷剑士\\front\\idle\\sprite_1782448148724_rpshyh.png",
+            "C:\\Users\\Admin\\Documents\\plane game\\char-红色斗篷剑士\\front\\idle\\sprite_1782448176498_fpjl8c.png",
+            "C:\\Users\\Admin\\Documents\\plane game\\char-红色斗篷剑士\\front\\idle\\sprite_1782448206071_xk4l23.png"
+          ],
+          "sheet": {
+            "frame_width": 1024,
+            "frame_height": 1024,
+            "cols": 3,
+            "rows": 1,
+            "frame_count": 3,
+            "sheet": "C:\\Users\\Admin\\Documents\\plane game\\char-红色斗篷剑士\\front\\idle_sheet.png"
+          }
+        }
+      }
+    }
+  }
+}

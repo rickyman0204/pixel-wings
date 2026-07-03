@@ -1,0 +1,54 @@
+{
+  "textures": [
+    {
+      "image": "idle_sheet.png",
+      "direction": "front",
+      "animation": "idle",
+      "frame_size": {
+        "w": 1024,
+        "h": 1024
+      },
+      "frames": [
+        {
+          "filename": "front/idle/sprite_1782448148724_rpshyh.png",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1024,
+            "h": 1024
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 1.0
+          }
+        },
+        {
+          "filename": "front/idle/sprite_1782448176498_fpjl8c.png",
+          "frame": {
+            "x": 1024,
+            "y": 0,
+            "w": 1024,
+            "h": 1024
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 1.0
+          }
+        },
+        {
+          "filename": "front/idle/sprite_1782448206071_xk4l23.png",
+          "frame": {
+            "x": 2048,
+            "y": 0,
+            "w": 1024,
+            "h": 1024
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 1.0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿﻿"""Pixel Wings - 像素之翼"""
+﻿"""Pixel Wings - 像素之翼"""
 import pygame, random, math, json, os, sys, struct, wave, io
 WIDTH, HEIGHT = 700, 900
 FPS = 60
@@ -30,6 +30,25 @@ WAVE_NAMES = {
     43:("暗影军团","精英敌机"),44:("破晓之前","最后的准备"),45:("BOSS - 毁灭之王","高速激光连射"),
     46:("终极试炼","最强敌机编队"),47:("暗影终章","接近终点"),48:("毁灭序曲","最终BOSS前奏"),
     49:("黎明之前","最后的挑战"),50:("BOSS - 终极霸主","全技能BOSS"),
+    51:("新纪元","第二阶段开始"),52:("铁壁防线","重型敌机编队"),53:("暗影突袭","快速敌机群"),
+    54:("火力压制","寉集弹幕来袭"),55:("BOSS - 破坏者","强力攻击"),56:("雷暴战场","电磁干扰"),
+    57:("深渊前哨","生物敌机出现"),58:("裂空袭击","瞬移敌机群"),59:("最终准备","迎接挑战"),
+    60:("BOSS - 暗黑终统","全技能BOSS"),61:("星际战场","高级敌机出现"),62:("能量风暴","能量型敌机"),
+    63:("时空裂缝","时间干扰战场"),64:("终极试炼","最强敌机编队"),65:("BOSS - 星际霸主","超强弹幕"),
+    66:("深空战场","异星敌机"),67:("暗能涌动","能量型敌机群"),68:("绝对零度","冰冻战场"),
+    69:("最后的光","接近终点"),70:("BOSS - 钢铁审判者","重火力压制"),
+    71:("虚空袭击","异次元敌机"),72:("星辰大战","宇宙级战场"),73:("维度衰贮","绝望战场"),
+    74:("终程序","最终试炼"),75:("BOSS - 星辰毁灭者","超级弹幕"),
+    76:("黑洞边缘","强引力战场"),77:("宇宙风暴","全方位攻击"),78:("时空乱流","时间扭曲"),
+    79:("最终防线","坚持到底"),80:("BOSS - 永恒守护者","无敌+反射"),
+    81:("深渊陆地","生物异变"),82:("星核战场","核能敌机"),83:("虚无之境","异空间战场"),
+    84:("终极进化","敌机进化"),85:("BOSS - 深渊主宰","吸血+召唤"),
+    86:("绝望深渊","无尽战争"),87:("星辰终章","接近终点"),88:("最后的希望","最后准备"),
+    89:("终极前线","最强敌机"),90:("BOSS - 深空领主","绝对力量"),
+    91:("最终战役","开始"),92:("绝望战场","强敌如林"),93:("星辰尽头","最后的战场"),
+    94:("终点前夜","最后准备"),95:("BOSS - 永恒之王","终极BOSS"),
+    96:("绝对终章","最后的挑战"),97:("星辰终章","接近终点"),98:("最后的光","绝望之战"),
+    99:("终极前夛","最终准备"),100:("BOSS - 终焉之王","终极之战"),
 }
 PLAYER_SHIP = [[0,0,0,1,1,0,0,0],[0,0,1,1,1,1,0,0],[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],
                [1,1,1,0,0,1,1,1],[1,1,1,1,1,1,1,1],[0,1,0,1,1,0,1,0],[0,0,0,1,1,0,0,0]]
@@ -223,6 +242,25 @@ FIGHTER_NINJA_COLORS = [
     [1,1,3,1,1,3,1,1],
     [0,1,0,2,2,0,1,0],
     [2,0,0,3,3,0,0,2]]
+# ==================== ???? ====================
+FIGHTER_VOID_SHIP = [
+    [0,0,0,1,1,0,0,0],
+    [0,0,1,2,2,1,0,0],
+    [0,1,2,3,3,2,1,0],
+    [1,2,3,0,0,3,2,1],
+    [1,3,0,0,0,0,3,1],
+    [0,1,2,3,3,2,1,0],
+    [0,0,1,2,2,1,0,0],
+    [0,1,0,1,1,0,1,0]]
+FIGHTER_VOID_COLORS = [
+    [0,0,0,1,1,0,0,0],
+    [0,0,1,2,2,1,0,0],
+    [0,1,2,3,3,2,1,0],
+    [1,2,3,0,0,3,2,1],
+    [1,3,0,0,0,0,3,1],
+    [0,1,2,3,3,2,1,0],
+    [0,0,1,2,2,1,0,0],
+    [0,1,0,1,1,0,1,0]]
 FIGHTERS = [
     {
         'name': '雷霆战机',
@@ -366,6 +404,23 @@ FIGHTERS = [
         'passive_upgrades': ['bounce'],
         'bullet_color': (200,100,255),
         'bounce': 1,
+    },
+    # Hidden character: Void Walker (index 10)
+    {
+        'name': '虚空行者',
+        'subtitle': 'Void Walker',
+        'desc': '虚空之力型',
+        'detail': '\u865a\u7a7a\u95ea\u907f \u865a\u7a7a\u4e4b\u773c',
+        'detail2': '隐藏大招: 虚空风暴',
+        'ship': FIGHTER_VOID_SHIP,
+        'colors': FIGHTER_VOID_COLORS,
+        'color_map': {1: (100,0,150), 2: (150,50,255), 3: (200,150,255)},
+        'hp': 3, 'max_hp': 3, 'speed': 2.5, 'shoot_cd': 35,
+        'active': {'a_void_storm': 3},
+        'passive_upgrades': ['void_eye'],
+        'bullet_color': (150,50,255),
+        'void_eye': 1,
+        'hidden': True,
     },
 ]
 # ==================== 战机定义结束 ====================
@@ -632,6 +687,123 @@ class Shockwave:
     def hit_test(self, ex, ey, ew, eh):
         if not self.alive: return False
         return abs(self.x-ex)<(self.radius+ew//2) and abs(self.y-ey)<(self.radius+eh//2)
+
+class VoidVortex:
+    def __init__(self,x,y,radius=200,strength=8,life=180,damage=1,color=(180,50,255),pb=None,atk=1,shockwaves=None,ShockwaveCls=None,gb=None,game=None):
+        self.x=x;self.y=y;self.radius=radius;self.strength=strength;self.life=life;self.max_life=life;self.damage=damage;self.color=color;self.alive=True;self.t=0;self.pb=pb;self.atk=max(1,atk);self.shockwaves=shockwaves;self.ShockwaveCls=ShockwaveCls;self.exploded=False;self.explode_tick=-1;self.gb=gb;self.game=game
+    def update(self,enemies,ps=None):
+        self.t+=1;self.life-=1
+        if self.life>0:
+            for e in enemies:
+                if not getattr(e,'alive',False): continue
+                dx=self.x-e.x; dy=self.y-e.y
+                d=math.hypot(dx,dy)
+                if d<self.radius:
+                    ratio=1.0-(d/self.radius)
+                    pull=self.strength*(ratio**2)
+                    if self.life<=18:
+                        pull*=3.0
+                    if d>1: e.x+=dx/d*pull; e.y+=dy/d*pull
+                    if self.t%30==0:
+                        e.stun_timer=max(getattr(e,'stun_timer',0),120)
+                    if ps and self.t%3==0:
+                        ps.emit(e.x, e.y, 2, self.color)
+            if ps:
+                arms=3
+                for a in range(arms):
+                    ang=self.t*0.35+a*(2*math.pi/arms)
+                    r=max(8.0, self.radius*0.25 + self.radius*0.15*math.sin(self.t*0.2+a))
+                    px=self.x+math.cos(ang)*r
+                    py=self.y+math.sin(ang)*r
+                    ps.emit(px, py, 2, self.color)
+            if self.life<=18 and not self.exploded:
+                self.start_explode(enemies,ps)
+            return
+        if not self.exploded:
+            self.start_explode(enemies,ps)
+        self.finish_explode(enemies,ps)
+    def start_explode(self,enemies,ps=None):
+        self.exploded=True
+        self.explode_tick=self.t
+        try:
+            self._debug_text='Burst 90'
+            self._pre_burst_pb = len(self.game.pb) if self.game and self.game.pb is not None else 0
+        except Exception:
+            pass
+        if ps:
+            for i in range(24):
+                ang=i*(2*math.pi/24)
+                px=self.x+math.cos(ang)*18
+                py=self.y+math.sin(ang)*18
+                ps.emit(px, py, 4, self.color)
+        _pb = self.game.pb if self.game else self.pb
+        _gb = self.game.gb if self.game else self.gb
+        for i in range(90):
+                ang=i*(2*math.pi/90)
+                spd=4.0
+                bvx=math.cos(ang)*spd
+                bvy=math.sin(ang)*spd
+                _bul = _gb(self.x,self.y,bvx,bvy,NEON_PURPLE,9,self.atk*2,True) if _gb is not None else Bullet(self.x,self.y,bvx,bvy,NEON_PURPLE,9,self.atk*2,True)
+                _bul.life=240
+                _bul._void_burst=True;_pb.append(_bul)
+        try:
+            self._debug_text=f"Burst {len(_pb)-getattr(self,chr(39)+chr(95)+chr(112)+chr(114)+chr(101)+chr(95)+chr(98)+chr(117)+chr(114)+chr(115)+chr(116)+chr(95)+chr(112)+chr(98)+chr(39),len(_pb))} / pb={len(_pb)}"
+        except Exception:
+            pass
+        boom_r=10
+        boom_dmg=max(1,self.damage*5)
+        for e in enemies:
+            if not getattr(e,'alive',False): continue
+            if math.hypot(e.x-self.x,e.y-self.y)<boom_r:
+                e.take_damage(boom_dmg)
+                e.stun_timer=max(getattr(e,'stun_timer',0),600)
+                if ps: ps.emit(e.x,e.y,6,self.color)
+    def draw_debug(self, surface, font):
+        label = getattr(self, '_debug_text', '')
+        if not label:
+            return
+        try:
+            t = font.render(label, True, (255,255,255))
+            surface.blit(t, (int(self.x - t.get_width()//2), int(self.y - 60)))
+        except Exception:
+            pass
+    def finish_explode(self,enemies,ps=None):
+        age=self.t - self.explode_tick
+        if ps:
+            if age<18:
+                n=10
+                for i in range(n):
+                    ang=i*(2*math.pi/n)+age*0.25
+                    r=18+age*18
+                    ps.emit(self.x+math.cos(ang)*r, self.y+math.sin(ang)*r, 2, self.color)
+        if age>=20:
+            self.alive=False
+
+class VoidShockwave(Shockwave):
+    def __init__(self, x, y, max_radius=80, color=(180,50,255), speed=4, damage=1, base_bullet_damage=1, ps=None):
+        super().__init__(x, y, max_radius, color, speed, damage)
+        self.base_bullet_damage = max(1, base_bullet_damage)
+        self.ps = ps
+    def hit_test(self, ex, ey, ew, eh):
+        if not self.alive: return False
+        d = math.hypot(self.x - ex, self.y - ey)
+        return d <= self.radius + ew//2
+    def damage_at(self, ex, ey):
+        if not isinstance(self, VoidShockwave):
+            return max(1, getattr(self, 'damage', 1))
+        d = math.hypot(self.x - ex, self.y - ey)
+        mult = max(0, 5 - int(d // 50))
+        return max(0, self.base_bullet_damage * mult)
+    def update(self):
+        super().update()
+        if self.ps and self.alive:
+            n = 10
+            for i in range(n):
+                ang = i*(2*math.pi/n) + self.radius*0.08
+                px = self.x + math.cos(ang)*self.radius
+                py = self.y + math.sin(ang)*self.radius
+                self.ps.emit(px, py, 2, self.color)
+
 class WeatherHazard:
     def __init__(self, kind, x, y, vx, vy, damage=10, life=240, size=10, color=(255,200,80)):
         self.kind=kind; self.x=x; self.y=y; self.vx=vx; self.vy=vy
@@ -829,7 +1001,6 @@ class SoundGenerator:
         buf.seek(0)
         return pygame.mixer.Sound(buf)
 
-
     def _make_arpeggio_track(self, notes, base_volume=0.08, wave_type='sine', bpm=140):
         """Create a fast arpeggio pattern"""
         beat_dur = 60.0 / bpm
@@ -934,7 +1105,6 @@ class SoundGenerator:
                 (82,0.5),(98,0.5),(110,0.5),(131,0.5),(147,0.5),(165,0.5),(196,0.5),(220,0.5),
             ]
             self.music_boss_bass = self._make_music_track(boss_bass, 0.12, 'triangle', 170)
-
 
             # Arpeggio tracks for richer sound
             ch1_arp = [
@@ -1136,7 +1306,7 @@ class Player:
         self.regen_amount = 1
         self.active_skills = {
             'a_shield': 0, 'a_bomb': 0, 'a_slow': 0,
-            'a_beam': 0, 'a_barrage': 0, 'a_dash': 0, 'a_magnet': 0,
+            'a_beam': 0, 'a_barrage': 0, 'a_dash': 0, 
             'a_drone': 0, 'a_heal': 0,
             'a_freeze_zone': 0, 'a_meteor': 0,
             'a_tornado': 0, 'a_holy_baptism': 0, 'a_shadow_drain': 0,
@@ -1152,13 +1322,12 @@ class Player:
             'u_hive_summon': 0, 'u_abyss_devour': 0, 'u_bloodvine_frenzy': 0, 'u_spore_storm': 0,
             'u_corrode_rain': 0, 'u_gene_surge': 0, 'u_swarm_tide': 0, 'u_toxin_nova': 0,
             'u_evo_fury': 0, 'u_doomsday_bio': 0,
-            'u_chain_storm': 0, 'u_gravity_crush': 0, 'u_plasma_wave': 0, 'u_quantum_split': 0, 'u_time_accel': 0, 'u_emp_field': 0, 'u_drone_swarm': 0, 'u_laser_grid': 0, 'u_shock_pulse': 0, 'u_phase_shift': 0, 'u_fusion_core': 0,
-            'u_rift_overload': 0, 'u_quantum_echo': 0, 'u_phase_cannon': 0,
-            'u_plague_nexus': 0, 'u_hive_mind': 0, 'u_time_rot': 0, 'u_acid_rain': 0, 'u_spore_burst': 0, 'u_tentacle_grasp': 0, 'u_bio_shield': 0, 'u_venom_cloud': 0, 'u_parasite_bomb': 0, 'u_mutagen_wave': 0, 'u_root_trap': 0, 'u_flesh_golem': 0, 'u_organism_nova': 0,
+            'u_time_stop': 0, 'u_black_hole': 0, 'u_energy_absorb': 0, 'u_phantom_slash': 0, 'u_star_fall': 0, 'u_sword_aura': 0,
+            'a_void_storm': 0, 'void_eye': 0,
         }
         self.active_cds = {k: 0 for k in self.active_skills}
         self.fighter_name = ''  # Will be set when selecting fighter
-        self.clone_timer = 0; self.holy_baptism_timer = 0; self.holy_baptism_cd = 0; self.magnet_timer = 0; self.bullet_count = 0
+        self.clone_timer = 0; self.holy_baptism_timer = 0; self.holy_baptism_cd = 0; self.bullet_count = 0
         self.dash_timer = 0; self.dash_dir = 1; self.dash_dmg = 0; self.dash_cd_frame = 0
         self.clones = []
         self.drone_timer = 0
@@ -1305,6 +1474,7 @@ class Bullet:
         self.frozen = 0; self.target_x = 0; self.target_y = 0
         self.armor_break = 0; self.mark = 0; self.chain = 0; self.gravity_field = 0; self.disintegrate = 0
         self._crit_chance = 0; self._stun_hit = 0; self._big_explode = 0; self._ninja_spin = False
+        self._spiral_omega = 0  # spiral angular velocity (rad/frame)
     def update(self, enemies=None):
         if self.homing > 0 and self.friendly and enemies:
             if self.target is None or not getattr(self.target, 'alive', False):
@@ -1331,6 +1501,17 @@ class Bullet:
                     spd = math.hypot(self.vx, self.vy)
                     max_spd = 8 + self.homing  # 最高速度提高
                     if spd > max_spd: self.vx = self.vx / spd * max_spd; self.vy = self.vy / spd * max_spd
+        # Spiral bullets: rotate velocity vector each frame
+        if self._spiral_omega:
+            _cos = math.cos(self._spiral_omega); _sin = math.sin(self._spiral_omega)
+            _nvx = self.vx * _cos - self.vy * _sin
+            _nvy = self.vx * _sin + self.vy * _cos
+            self.vx, self.vy = _nvx, _nvy
+        # Trail particles for friendly bullets (every 3rd frame)
+        if self.friendly and hasattr(self, '_trail_tick'):
+            self._trail_tick += 1
+        elif self.friendly:
+            self._trail_tick = 0
         self.x += self.vx; self.y += self.vy
         # Bounce no longer bounces off walls - splits on enemy hit instead
         self.check_bounds()
@@ -1355,6 +1536,14 @@ class Bullet:
         self.frozen = 0; self.target_x = 0; self.target_y = 0
         self.armor_break = 0; self.mark = 0; self.chain = 0; self.gravity_field = 0; self.disintegrate = 0
         self.poison = None; self.leech = False  # 清理动态属性，防止状态污染
+        # 清理所有技能/质变相关动态属性，防止对象池复用时状态污染
+        self._crit_chance = 0; self._stun_hit = 0; self._big_explode = 0; self._ninja_spin = False
+        self._spiral_omega = 0
+        self._super_explosion = False; self._super_instant_kill = False
+        self._mut1_split = False; self._mut1_age = 0
+        self._mut1_ice_trail = False; self._mut1_fire_zone = False
+        self._mut1_heal_hit = 0; self._mut1_aoe_hit = 0
+        self._frozen = False; self._orig_vx = 0; self._orig_vy = 0
         return self
     def check_bounds(self):
         margin = 20
@@ -1387,6 +1576,14 @@ class Enemy:
         'turret':       {'hp': 5,  'speed': 0.25, 'shoot_cd': 120,   'color': NEON_ORANGE,      'bullet_dmg': 2, 'contact_dmg': 2},
         'ghost':        {'hp': 3,  'speed': 0.75, 'shoot_cd': 180,   'color': GRAY,             'bullet_dmg': 1, 'contact_dmg': 1},
         'gravity':      {'hp': 5,  'speed': 0.3, 'shoot_cd': 240,   'color': NEON_PURPLE,      'bullet_dmg': 1, 'contact_dmg': 2},
+        # ===== New unique enemy types =====
+        'berserker':    {'hp': 4,  'speed': 1.5, 'shoot_cd': 120,   'color': (255, 50, 50),    'bullet_dmg': 2, 'contact_dmg': 3},
+        'shield_gen':   {'hp': 6,  'speed': 0.3, 'shoot_cd': 300,   'color': (100, 200, 255),  'bullet_dmg': 1, 'contact_dmg': 1},
+        'reflector':    {'hp': 4,  'speed': 0.6, 'shoot_cd': 180,   'color': (255, 255, 100),  'bullet_dmg': 1, 'contact_dmg': 2},
+        'summoner':     {'hp': 8,  'speed': 0.4, 'shoot_cd': 600,   'color': (200, 100, 255),  'bullet_dmg': 1, 'contact_dmg': 2},
+        'stunner':      {'hp': 3,  'speed': 1.0, 'shoot_cd': 150,   'color': (255, 200, 0),    'bullet_dmg': 1, 'contact_dmg': 2},
+        'vampire':      {'hp': 5,  'speed': 0.8, 'shoot_cd': 200,   'color': (200, 0, 0),      'bullet_dmg': 2, 'contact_dmg': 2},
+        'exploder':     {'hp': 3,  'speed': 1.8, 'shoot_cd': 9999,  'color': (255, 100, 0),    'bullet_dmg': 0, 'contact_dmg': 4},
         # Advanced enemies
         'basic_adv':    {'hp': 3,  'speed': 1.8, 'shoot_cd': 70,   'color': (255, 100, 100),  'bullet_dmg': 2, 'contact_dmg': 2},
         'fast_adv':     {'hp': 2,  'speed': 4.5, 'shoot_cd': 50,   'color': (0, 200, 255),    'bullet_dmg': 1, 'contact_dmg': 2},
@@ -1409,6 +1606,11 @@ class Enemy:
         'ghost_adv':    {'hp': 5,  'speed': 2.0, 'shoot_cd': 45,   'color': (180, 180, 200),  'bullet_dmg': 2, 'contact_dmg': 2},
         'gravity_adv':  {'hp': 10, 'speed': 0.8, 'shoot_cd': 40,   'color': (200, 80, 255),   'bullet_dmg': 2, 'contact_dmg': 3},
         # Special ability enemies
+        # ===== 4 new unique enemies =====
+        'phantom':    {'hp': 4,  'speed': 0.9, 'shoot_cd': 180,  'color': (180, 180, 220), 'bullet_dmg': 1, 'contact_dmg': 2},
+        'siphon':     {'hp': 5,  'speed': 0.5, 'shoot_cd': 240,  'color': (220, 0, 120),   'bullet_dmg': 1, 'contact_dmg': 2},
+        'phase':      {'hp': 3,  'speed': 1.2, 'shoot_cd': 150,  'color': (0, 255, 255),   'bullet_dmg': 1, 'contact_dmg': 2},
+        'juggernaut': {'hp': 15, 'speed': 0.25,'shoot_cd': 120,  'color': (100, 100, 120), 'bullet_dmg': 3, 'contact_dmg': 4},
         'iron':       {'hp': 8,  'speed': 0.3, 'shoot_cd': 300,  'color': (150, 150, 150), 'bullet_dmg': 1, 'contact_dmg': 2},  # 减伤: 受到伤害-1
         'immune_fb':  {'hp': 4,  'speed': 0.6, 'shoot_cd': 200,  'color': (100, 200, 255), 'bullet_dmg': 1, 'contact_dmg': 1},  # 免疫冰冻和击退
         'charger':    {'hp': 3,  'speed': 0.5, 'shoot_cd': 500,  'color': (255, 50, 50),   'bullet_dmg': 0, 'contact_dmg': 5},  # 冲刺: 周期性高速冲向玩家
@@ -1423,6 +1625,7 @@ class Enemy:
         self.etype = etype; self.x, self.y = x, y
         self.hp = cfg['hp'] + wave // 3; self.max_hp = self.hp
         self.speed = cfg['speed'] + random.uniform(-0.2, 0.2)
+        self._base_speed = self.speed
         self.shoot_cd = cfg['shoot_cd']; self.shoot_timer = random.randint(0, self.shoot_cd)
         self.color = cfg['color']; self.w = 24; self.h = 24
         self.bullet_dmg = cfg.get('bullet_dmg', 1); self.contact_dmg = cfg.get('contact_dmg', 1)
@@ -1515,6 +1718,12 @@ class Enemy:
                         if e2 is not self and e2.alive and math.hypot(e2.x - self.x, e2.y - self.y) < 100:
                             e2.hp = min(e2.max_hp, e2.hp + 1)
         elif et == 'mirror': self.y += spd
+        # Siphon: drain player HP when nearby
+        if et == 'siphon' and player is not None and player.alive:
+            dist_to_player = math.hypot(player.x - self.x, player.y - self.y)
+            if dist_to_player < 150 and self.move_timer % 30 == 0:
+                player.hp = max(1, player.hp - 1)
+                self.hp = min(self.max_hp, self.hp + 1)
         elif et == 'parasite': self.y += spd; self.x += math.sin(self.move_timer * 0.08) * 2 * self.slow_mult
         elif et == 'swarm': self.y += spd; self.x += math.sin(self.move_timer * 0.15) * 3 * self.slow_mult
         elif et == 'turret': self.y += spd * 0.3; self.turret_angle += 0.02
@@ -1559,7 +1768,63 @@ class Enemy:
             self.y += spd; self.ghost_timer += 1
             if self.ghost_timer >= 90: self.ghost_phase = not self.ghost_phase; self.ghost_timer = 0
         elif et == 'gravity_adv': self.y += spd * 0.5
+        # ===== New enemy movement =====
+        elif et == 'berserker':
+            hp_pct = max(0.2, self.hp / max(1, self.max_hp))
+            self.speed = self._base_speed * (2.5 - hp_pct)
+            self.y += spd
+        elif et == 'shield_gen':
+            self.y += spd * 0.4
+            if enemies and self.move_timer % 60 == 0:
+                for e2 in enemies:
+                    if e2 is not self and e2.alive and math.hypot(e2.x-self.x,e2.y-self.y) < 120:
+                        if not hasattr(e2, '_shielded') or not e2._shielded:
+                            e2._shielded = True; e2._shield_timer = 120
+            if enemies:
+                for e2 in enemies:
+                    if hasattr(e2, '_shield_timer') and e2._shield_timer > 0:
+                        e2._shield_timer -= 1
+                        if e2._shield_timer <= 0: e2._shielded = False
+        elif et == 'reflector':
+            self.y += spd * 0.6
+            self.x += math.sin(self.move_timer * 0.04) * 1.5
+        elif et == 'summoner':
+            self.y += spd * 0.3
+            if self.move_timer % 300 == 0 and self.y > 30:
+                ne = Enemy('grunt', self.x+random.randint(-20,20), self.y+20, self.wave)
+                ne.hp = 1; ne.contact_dmg = 1
+                if enemies is not None: enemies.append(ne)
+        elif et == 'stunner':
+            self.y += spd * 0.8
+            self.x += math.sin(self.move_timer * 0.1) * 2
+        elif et == 'vampire':
+            self.y += spd * 0.7
+        elif et == 'exploder':
+            self.speed = min(4.0, self.speed + 0.02)
+            if player is not None:
+                dx = player.x - self.x; dy = player.y - self.y; d = max(1, math.hypot(dx, dy))
+                self.x += dx / d * 1.5; self.y += dy / d * 1.5
+            else:
+                self.y += spd
         # Special ability enemy movement
+        elif et == 'phantom':
+            self.y += spd
+            self._phantom_timer = getattr(self, '_phantom_timer', 0) + 1
+            if self._phantom_timer >= 180: self._phantom_visible = not getattr(self, '_phantom_visible', True); self._phantom_timer = 0
+            if not getattr(self, '_phantom_visible', True): self.invincible = max(getattr(self,'invincible',0), 2)
+        elif et == 'siphon':
+            self.y += spd * 0.6
+            self.x += math.sin(self.move_timer * 0.03) * 1.5
+        elif et == 'phase':
+            self.y += spd * 0.8
+            self._phase_timer = getattr(self, '_phase_timer', 0) + 1
+            if self._phase_timer >= random.randint(60, 120):
+                self.x = max(30, min(WIDTH-30, self.x + random.randint(-80, 80)))
+                self._phase_timer = 0
+        elif et == 'juggernaut':
+            self.y += spd * 0.4
+            # Immune to stun and freeze
+            self.stun_timer = 0; self.freeze_timer = 0
         elif et == 'iron': self.y += spd * 0.5
         elif et == 'immune_fb': self.y += spd
         elif et == 'charger':
@@ -1795,11 +2060,17 @@ BOSS_CONFIGS = {
     35: {'name': '终极霸主', 'hp': 1000, 'phases': 2, 'color': NEON_CYAN,   'speed': 2.0, 'size': 52},
     40: {'name': '暗黑帝王', 'hp': 173, 'phases': 2, 'color': NEON_PURPLE, 'speed': 1.8, 'size': 54},
     45: {'name': '毁灭之王', 'hp': 196, 'phases': 2, 'color': NEON_ORANGE, 'speed': 2.2, 'size': 56},
-    50: {'name': '终极霸主', 'hp': 5000, 'phases': 2, 'color': GOLD,        'speed': 2.5, 'size': 62},
-    70: {'name': '钢铁审判者', 'hp': 5000, 'phases': 2, 'color': NEON_RED, 'speed': 2.0, 'size': 64},
-    100: {'name': '暗黑霸主', 'hp': 5000, 'phases': 2, 'color': NEON_PURPLE, 'speed': 2.2, 'size': 66},
-    120: {'name': '星舰毁灭者', 'hp': 30000, 'phases': 2, 'color': NEON_CYAN, 'speed': 2.0, 'size': 68},
-    150: {'name': '终焉之王', 'hp': 100000, 'phases': 2, 'color': GOLD, 'speed': 2.5, 'size': 72},
+    50: {'name': '终极霸主', 'hp': 10000, 'phases': 2, 'color': GOLD,        'speed': 2.5, 'size': 62},
+    55: {'name': '破坏者', 'hp': 12000, 'phases': 2, 'color': NEON_RED, 'speed': 2.0, 'size': 60},
+    60: {'name': '暗黑终统', 'hp': 15000, 'phases': 2, 'color': NEON_PURPLE, 'speed': 2.2, 'size': 62},
+    65: {'name': '星际霸主', 'hp': 18000, 'phases': 2, 'color': NEON_CYAN, 'speed': 2.0, 'size': 64},
+    70: {'name': '钢铁审判者', 'hp': 20000, 'phases': 2, 'color': NEON_RED, 'speed': 2.0, 'size': 64},
+    75: {'name': '星辰毁灭者', 'hp': 25000, 'phases': 2, 'color': NEON_CYAN, 'speed': 2.0, 'size': 66},
+    80: {'name': '永恒守护者', 'hp': 30000, 'phases': 2, 'color': GOLD, 'speed': 2.2, 'size': 68},
+    85: {'name': '深渊主宰', 'hp': 40000, 'phases': 2, 'color': NEON_PURPLE, 'speed': 2.5, 'size': 70},
+    90: {'name': '深空领主', 'hp': 50000, 'phases': 2, 'color': NEON_RED, 'speed': 2.2, 'size': 72},
+    95: {'name': '永恒之王', 'hp': 80000, 'phases': 2, 'color': GOLD, 'speed': 2.5, 'size': 74},
+    100: {'name': '终焉之王', 'hp': 300000, 'phases': 2, 'color': GOLD, 'speed': 2.5, 'size': 76},
 }
 class Boss:
     def __init__(self, wave):
@@ -2010,6 +2281,7 @@ class Base:
         self.x = WIDTH // 2; self.y = HEIGHT - 30; self.w = WIDTH; self.h = 30
         self.max_hp = 20 + bonus; self.hp = self.max_hp; self.alive = True
         self.regen_timer = 0; self.regen_speed = 1; self.regen_amount = 1; self.invincible = 0; self.shield = 0; self.temp_hp = 0
+        self.speed = 0; self.dash_timer = 0; self.dash_orig_speed = 0  # 防止 dash_timer 逻辑引用未定义属性
     def update(self):
         if not self.alive: return
         self.regen_timer += 1
@@ -2029,6 +2301,9 @@ class Base:
     def take_damage(self, dmg=1):
         if self.invincible > 0: return False
         if self.shield > 0: self.shield -= 1; return False
+        # 基地减伤系统
+        if getattr(self, 'damage_reduce_pct', 0) > 0:
+            dmg = max(1, -(-int(dmg * (1 - self.damage_reduce_pct)) // 1))  # 向上取整
         # 防御超之变: 基地50%概率免疫伤害, 未免疫则减伤75%
         if getattr(self, '_super_mut_defense', False):
             if random.random() < 0.5:
@@ -2067,7 +2342,7 @@ class Base:
 UPGRADE_POOL = {
     'move_speed': {'name': '移动速度', 'desc': '每级移速+0.5 (无限叠加)', 'max': 999, 'category': 'basic', 'cost': 15},
     'atk_speed': {'name': '攻击速度', 'desc': '每级射速-15%，最少0.1秒', 'max': 8, 'category': 'basic', 'cost': 25},
-    'atk': {'name': '攻击力', 'desc': '每级攻击力+1 (无限叠加)', 'max': 999, 'category': 'basic', 'cost': 20},
+    'atk': {'name': '攻击力', 'desc': '每级攻击力+50%（最多+10） (无限叠加)', 'max': 999, 'category': 'basic', 'cost': 20},
     'revive': {'name': '快速复活', 'desc': '每级复活时间-35% (无限叠加)', 'max': 999, 'category': 'basic', 'cost': 50},
     'player_hp': {'name': '玩家血量', 'desc': '每级最大HP+1 (无限叠加)', 'max': 999, 'category': 'basic', 'cost': 15},
     'big_shot': {'name': '子弹增大', 'desc': '每级+现有大小//2 (加速增大, 无限叠加)', 'max': 999, 'category': 'basic', 'cost': 20},
@@ -2091,7 +2366,7 @@ UPGRADE_POOL = {
     'a_beam': {'name': '粒子光束', 'desc': 'Lv1: 发射正面大范围光束 (CD 15s)', 'max': 3, 'category': 'active', 'cost': 55},
 'a_barrage': {'name': '弹幕风暴', 'desc': 'Lv1:30发 CD20s | Lv2:30发 CD15s | Lv3:30发 CD10s', 'max': 3, 'category': 'active', 'cost': 65},
 'a_dash': {'name': '暗影冲刺', 'desc': 'Lv1:2s CD20s | Lv2:3s CD18s | Lv3:4s CD16s 移速x5 击退50px', 'max': 3, 'category': 'active', 'cost': 40},
-    'a_magnet': {'name': '磁铁', 'desc': 'Lv1: 将敌人吸到屏幕中央并冻结5秒 (CD 15s)', 'max': 3, 'category': 'active', 'cost': 45},
+    # magnet removed
     'a_drone': {'name': '僚机', 'desc': 'Lv1: 召唤跟随射击僚机8秒 (CD 20s)', 'max': 3, 'category': 'active', 'cost': 60},
     'a_heal': {'name': '治疗', 'desc': 'Lv1: 立即回复3HP (CD 12s)', 'max': 3, 'category': 'active', 'cost': 35},
     'a_freeze_zone': {'name': '冰冻领域', 'desc': 'Lv1:冻3s Lv2:冻5s Lv3:冻8s (CD 25s)', 'max': 3, 'category': 'active', 'cost': 70},
@@ -2101,47 +2376,6 @@ UPGRADE_POOL = {
     'a_shadow_drain': {'name': '暗影吸血', 'desc': 'Lv1:伤害x3 Lv2:x5 Lv3:x8 吸血全体 (CD 15s)', 'max': 3, 'category': 'active', 'cost': 55},
     'a_mech_storm': {'name': '机甲风暴', 'desc': 'Lv1:4架僚机 Lv2:6架 Lv3:8架 每架每秒发射1枚瞄准最近敌人子弹 (CD 30s)', 'max': 3, 'category': 'active', 'cost': 75},
     'a_shadow_clone': {'name': '隐身分身术', 'desc': 'Lv1:2架 Lv2:4架 Lv3:6架 同步跟随战机 (CD 25s)', 'max': 3, 'category': 'active', 'cost': 75},
-    'damage_reduce': {'name': '科技护甲', 'desc': 'Lv1:减伤10% Lv2:20% Lv3:30% (第二章解锁)', 'max': 3, 'category': 'basic', 'cost': 45},
-    'resist_expand': {'name': '护盾涂层', 'desc': '额外减伤+5% (无限叠加，第二章解锁)', 'max': 999, 'category': 'basic', 'cost': 35},
-    'a_railgun': {'name': '电磁轨道炮', 'desc': 'Lv1:贯穿伤害 Lv2:更高伤害 Lv3:附带眩晕 (CD 20s，第二章解锁)', 'max': 3, 'category': 'active', 'cost': 80},
-    'a_plasma_turret': {'name': '等离子炮台', 'desc': 'Lv1:1座 Lv2:2座 Lv3:3座 自动射击 (CD 25s，第二章解锁)', 'max': 3, 'category': 'active', 'cost': 85},
-    'a_toxic_spit': {'name': '毒液喷射', 'desc': 'Lv1:持续中毒 Lv2:更高伤害 Lv3:范围毒雾 (CD 12s，第三章解锁)', 'max': 3, 'category': 'active', 'cost': 70},
-    'a_bio_missile': {'name': '生化导弹', 'desc': 'Lv1:2枚 Lv2:3枚 Lv3:4枚 自动追踪爆炸 (CD 18s，第三章解锁)', 'max': 3, 'category': 'active', 'cost': 90},
-    'a_quantum_shield': {'name': '量子护盾', 'desc': 'Lv1:3s Lv2:5s Lv3:8s 无敌+反弹 (CD 25s)', 'max': 3, 'category': 'active', 'cost': 80},
-    'a_emp_pulse': {'name': 'EMP脉冲', 'desc': 'Lv1:眩晕2s Lv2:3s Lv3:5s 全屏敌机 (CD 20s)', 'max': 3, 'category': 'active', 'cost': 75},
-    'a_tactical_drones': {'name': '战术无人机群', 'desc': 'Lv1:3架 Lv2:5架 Lv3:8架 环绕射击 (CD 25s)', 'max': 3, 'category': 'active', 'cost': 85},
-    'a_energy_overload': {'name': '能量过载', 'desc': 'Lv1:5s Lv2:8s Lv3:12s 攻速x3 (CD 30s)', 'max': 3, 'category': 'active', 'cost': 90},
-    'a_time_fold': {'name': '时空折叠', 'desc': 'Lv1:3s Lv2:5s Lv3:8s 敌方子弹减速 (CD 20s)', 'max': 3, 'category': 'active', 'cost': 70},
-    'a_magnetic_storm': {'name': '磁暴牵引', 'desc': 'Lv1:80px Lv2:120px Lv3:160px 吸引敌机 (CD 18s)', 'max': 3, 'category': 'active', 'cost': 65},
-    'a_antimatter_bomb': {'name': '反物质弹', 'desc': 'Lv1:全屏30伤 Lv2:50伤 Lv3:80伤 (CD 35s)', 'max': 3, 'category': 'active', 'cost': 100},
-    'a_holo_decoy': {'name': '全息诱饵', 'desc': 'Lv1:1个 Lv2:2个 Lv3:3个 吸引敌弹 (CD 20s)', 'max': 3, 'category': 'active', 'cost': 60},
-    'a_spine_burst': {'name': '脊刺爆发', 'desc': 'Lv1:20伤 Lv2:35伤 Lv3:50伤 周围AOE (CD 15s)', 'max': 3, 'category': 'active', 'cost': 70},
-    'a_parasite_spore': {'name': '寄生孢子', 'desc': 'Lv1:命中扩散 Lv2:范围更大 Lv3:持续感染 (CD 12s)', 'max': 3, 'category': 'active', 'cost': 65},
-    'a_devour_evo': {'name': '吞噬进化', 'desc': 'Lv1:击杀+1atk Lv2:+2atk Lv3:+3atk (永久)', 'max': 3, 'category': 'active', 'cost': 55},
-    'a_corrode_zone': {'name': '腐蚀领域', 'desc': 'Lv1:区域持续掉血 Lv2:范围更大 Lv3:伤害更高 (CD 18s)', 'max': 3, 'category': 'active', 'cost': 75},
-    'a_toxic_bomb': {'name': '毒爆弹', 'desc': 'Lv1:爆炸中毒 Lv2:范围更大 Lv3:伤害翻倍 (CD 15s)', 'max': 3, 'category': 'active', 'cost': 70},
-    'a_bio_armor': {'name': '生物护甲', 'desc': 'Lv1:减伤20% Lv2:35% Lv3:50% 持续10s (CD 25s)', 'max': 3, 'category': 'active', 'cost': 80},
-    'a_hive_spawn': {'name': '母巢孵化', 'desc': 'Lv1:2只 Lv2:4只 Lv3:6只 生物小兵 (CD 20s)', 'max': 3, 'category': 'active', 'cost': 85},
-    'a_alien_split': {'name': '异形分裂体', 'desc': 'Lv1:1个 Lv2:2个 Lv3:3个 分裂攻击 (CD 22s)', 'max': 3, 'category': 'active', 'cost': 80},
-    'u_orbital_laser': {'name': '天基激光', 'desc': '全屏定点横扫高伤 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_orbital_bomb': {'name': '轨道轰炸', 'desc': '随机轰炸全场敌人 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_cyber_storm': {'name': '赛博风暴', 'desc': '全屏电磁风暴持续5s (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_quantum_annihil': {'name': '量子殦灭', 'desc': '中心大范围殦灭爆破 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_overclock_barrage': {'name': '超频弹幕', 'desc': '10s射速x5 弹幕x3 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_plasma_array': {'name': '等离子阵列', 'desc': '部署6座自动炮台10s (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_time_freeze': {'name': '时空冻结', 'desc': '全场敌机冻结5s (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_emp_annihil': {'name': '全域EMP', 'desc': '全屏眩晕+清弹+伤害 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_shield_matrix': {'name': '护盾矩阵', 'desc': '无敌10s+回满HP (CD 90s)', 'max': 1, 'category': 'ultimate', 'cost': 150},
-    'u_fusion_strike': {'name': '核聚变打击', 'desc': '超大范围毁灭伤害 (CD 90s)', 'max': 1, 'category': 'ultimate', 'cost': 150},
-    'u_hive_summon': {'name': '异形母巢', 'desc': '召唤生物小兵10s (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_abyss_devour': {'name': '深渊吞噬', 'desc': '全屏吸血攻击回复HP (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_bloodvine_frenzy': {'name': '血藤狂潮', 'desc': '全场藤蔓缠绕敌机 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_spore_storm': {'name': '孢子风暴', 'desc': '全屏中毒感染8s (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_corrode_rain': {'name': '腐蚀之雨', 'desc': '全屏腐蚀雨10s (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_gene_surge': {'name': '基因暴走', 'desc': '10s攻击x3 速度x2 吸血50% (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_swarm_tide': {'name': '虫潮涌动', 'desc': '大量虫群自动追踪攻击 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_toxin_nova': {'name': '毒核爆裂', 'desc': '超大范围毒爆持续中毒 (CD 60s)', 'max': 1, 'category': 'ultimate', 'cost': 120},
-    'u_evo_fury': {'name': '进化狂怒', 'desc': '10s全属性x2 (CD 90s)', 'max': 1, 'category': 'ultimate', 'cost': 150},
     'mutation_1': {'name': '质变I', 'desc': '独有属性+射击5%触发大招(+1%/次) (25%几率)', 'max': 1, 'category': 'mutation', 'cost': 80},
     'mutation_2': {'name': '质变II', 'desc': '射速x3 伤害x3 全角色固定 (5%几率出现)', 'max': 1, 'category': 'mutation', 'cost': 120},
     'mutation_3': {'name': '质变III', 'desc': '解锁超级特效 每个战机不同 (3%几率出现)', 'max': 1, 'category': 'mutation', 'cost': 150},
@@ -2155,37 +2389,33 @@ UPGRADE_POOL = {
     'c1_chain': {'name': '\u94fe\u5f0f\u95ea\u7535', 'desc': 'Lv1:1\u8df3|Lv2:2\u8df3|Lv3:3\u8df3 (\u7b2c\u4e00\u7ae0)', 'max': 3, 'category': 'chapter_skill', 'cost': 50},
     'c1_mark': {'name': '\u730e\u6740\u6807\u8bb0', 'desc': 'Lv1:30%|Lv2:50%|Lv3:80% (\u7b2c\u4e00\u7ae0)', 'max': 3, 'category': 'chapter_skill', 'cost': 45},
     'u_chain_storm': {'name': '\u94fe\u5f0f\u96f7\u66b4', 'desc': '\u5168\u5c4f\u94fe\u5f0f\u95ea\u7535 (CD 60s, \u7b2c\u4e00\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'c2_gravity_field': {'name': '\u91cd\u529b\u573a', 'desc': 'Lv1:100px|Lv2:140px|Lv3:180px (\u7b2c\u4e8c\u7ae0)', 'max': 3, 'category': 'chapter_skill', 'cost': 55},
-    'c2_disintegrate': {'name': '\u89e3\u4f53\u5c04\u7ebf', 'desc': 'Lv1:2%|Lv2:3%|Lv3:5% (\u7b2c\u4e8c\u7ae0)', 'max': 3, 'category': 'chapter_skill', 'cost': 60},
-    'u_rift_overload': {'name': '\u88c2\u9699\u8fc7\u8f7d', 'desc': '\u5168\u5c4f\u6807\u8bb0+\u7834\u7532+\u7729\u6655 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_quantum_echo': {'name': '\u91cf\u5b50\u56de\u58f0', 'desc': '\u53ec\u5524\u5206\u8eab+\u65e0\u654c 3s (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_phase_cannon': {'name': '\u76f8\u4f4d\u70ae', 'desc': '\u5168\u5c4f\u4f24\u5bb3+\u89e3\u4f53 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_gravity_crush': {'name': '\u5f15\u529b\u78be\u538b', 'desc': '\u4e2d\u5fc3\u5f15\u529b\u78be\u538b+\u5927\u8303\u56f4\u4f24\u5bb3 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_plasma_wave': {'name': '\u7b49\u79bb\u5b50\u6ce2', 'desc': '\u524d\u65b9\u7b49\u79bb\u5b50\u6d6a\u6f6e\u626b\u5c04 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_quantum_split': {'name': '\u91cf\u5b50\u5206\u88c2', 'desc': '\u6240\u6709\u5b50\u5f39\u5206\u88c2\u4e3a3\u679a (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_time_accel': {'name': '\u65f6\u95f4\u52a0\u901f', 'desc': '10s\u5c04\u901fx3 \u79fb\u901fx2 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_emp_field': {'name': '\u7535\u78c1\u9886\u57df', 'desc': '\u5168\u5c4f\u7729\u66553s+\u6e05\u5f39 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_drone_swarm': {'name': '\u65e0\u4eba\u673a\u7fa4', 'desc': '\u53ec\u55246\u5ea7\u81ea\u52a8\u70ae\u53f010s (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_laser_grid': {'name': '\u6fc0\u5149\u7f51\u683c', 'desc': '\u5168\u5c4f\u4ea4\u53c9\u6fc0\u5149\u7f51 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_shock_pulse': {'name': '\u51b2\u51fb\u8109\u51b2', 'desc': '\u73a9\u5bb6\u4e3a\u4e2d\u5fc3\u7206\u51fa\u51b2\u51fb\u6ce2 (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_phase_shift': {'name': '\u76f8\u4f4d\u504f\u79fb', 'desc': '10s\u95ea\u907f\u738780% (CD 60s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_fusion_core': {'name': '\u805a\u53d8\u6838\u5fc3', 'desc': '\u8d85\u5927\u8303\u56f4\u805a\u53d8\u7206\u70b8 (CD 90s, \u7b2c\u4e8c\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 150},
-    'c3_link': {'name': '\u751f\u547d\u94fe\u63a5', 'desc': 'Lv1:50%|Lv2:70%|Lv3:100% (\u7b2c\u4e09\u7ae0)', 'max': 3, 'category': 'chapter_skill', 'cost': 55},
-    'u_plague_nexus': {'name': '\u7634\u75ab\u67a2\u7ebd', 'desc': '\u5168\u5c4f\u4e2d\u6bd2+\u6807\u8bb0 (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_hive_mind': {'name': '\u8702\u5de2\u610f\u8bc6', 'desc': '\u8f6c\u53165\u4e2a\u654c\u4eba\u4e3a\u53cb\u519b (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_time_rot': {'name': '\u65f6\u8870\u8150\u8680', 'desc': '\u5168\u5c4f\u89e3\u4f53+\u51bb\u7ed3 2s (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_acid_rain': {'name': '\u9178\u96e8', 'desc': '\u5168\u5c4f\u9178\u96e8\u6301\u7eed8s (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_spore_burst': {'name': '\u5b62\u5b50\u7206\u53d1', 'desc': '\u73a9\u5bb6\u5468\u56f4\u5b62\u5b50\u7206\u53d1 (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_tentacle_grasp': {'name': '\u89e6\u624b\u6293\u53d6', 'desc': '\u89e6\u624b\u6293\u53d6\u654c\u4eba+\u4f24\u5bb3 (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_bio_shield': {'name': '\u751f\u7269\u62a4\u76fe', 'desc': '8s\u751f\u7269\u62a4\u76fe+\u56de\u8840 (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_venom_cloud': {'name': '\u6bd2\u96fe', 'desc': '\u5168\u5c4f\u6bd2\u96fe\u6301\u7eed6s (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_parasite_bomb': {'name': '\u5bc4\u751f\u70b8\u5f39', 'desc': '\u5bc4\u751f\u70b8\u5f39\u611f\u67d3\u5468\u56f4\u654c\u4eba (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_mutagen_wave': {'name': '\u8bf1\u53d8\u6ce2', 'desc': '\u5168\u5c4f\u654c\u4eba\u5c5e\u6027\u524a\u5f3150% (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_root_trap': {'name': '\u6839\u987b\u9677\u9631', 'desc': '\u6839\u987b\u7f20\u7ed5\u654c\u4eba4s+\u4f24\u5bb3 (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_flesh_golem': {'name': '\u8840\u8089\u5080\u5121', 'desc': '\u53ec\u5524\u8840\u8089\u5080\u5121\u4f5c\u621810s (CD 60s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 120},
-    'u_organism_nova': {'name': '\u751f\u4f53\u65b0\u661f', 'desc': '\u8d85\u5927\u8303\u56f4\u751f\u7269\u7206\u70b8 (CD 90s, \u7b2c\u4e09\u7ae0)', 'max': 1, 'category': 'chapter_skill', 'cost': 150},
+
+    # ===== 新增特色大招 =====
+    'u_time_stop': {'name': '时间静止', 'desc': 'Lv1:3s|Lv2:4s+伤害|Lv3:5s+重伤 CD45/35/25s', 'max': 3, 'category': 'chapter_skill', 'cost': 100},
+    'u_black_hole': {'name': '黑洞吸引', 'desc': 'Lv1:5s|Lv2:6s+大范围|Lv3:7s+重伤 (合并:时空冻结) CD60/45/30s', 'max': 3, 'category': 'chapter_skill', 'cost': 120},
+    'u_energy_absorb': {'name': '能量吸收', 'desc': 'Lv1:回20HP|Lv2:40HP+无敌3s|Lv3:60HP+无敌5s (合并:护盾矩阵) CD30/25/20s', 'max': 3, 'category': 'chapter_skill', 'cost': 80},
+    'u_phantom_slash': {'name': '幻影斘击', 'desc': 'Lv1:x3|Lv2:x5+眩晕|Lv3:x8+重伤 CD45/35/25s', 'max': 3, 'category': 'chapter_skill', 'cost': 110},
+    'u_star_fall': {'name': '星辰坠落', 'desc': 'Lv1:4s10颗|Lv2:6s15颗|Lv3:8s20颗+爆炸 (合并:剑气领域) CD50/40/30s', 'max': 3, 'category': 'chapter_skill', 'cost': 100},
+    'u_sword_aura': {'name': '剑气领域', 'desc': 'Lv1:8s3刃|Lv2:10s4刃|Lv3:12s5刃+重伤 (合并:星辰坠落) CD40/35/30s', 'max': 3, 'category': 'chapter_skill', 'cost': 90},
+    # Hidden character skills
+    'void_eye': {'name': '\u865a\u7a7a\u4e4b\u773c', 'desc': '\u9501\u5b9a\u5148\u51fb\u4e2d\u7684\u654c\u4eba|\u8ffd\u8e2a+0.2|\u4f24\u5bbex2.5\u9010\u6b21\u53e0\u52a0|\u7729\u66555s', 'max': 3, 'category': 'passive', 'cost': 45},
+    'a_void_storm': {'name': '\u865a\u7a7a\u98ce\u66b4', 'desc': 'Lv1:12颗|Lv2:18颗|Lv3:24颗环弹 CD30s', 'max': 3, 'category': 'active', 'cost': 100},
 
 }
+# ============================================================
+# Skill Combo System: two Lv2+ skills merge into a super ultimate
+# ============================================================
+SKILL_COMBOS = {
+    "combo_star_sword": ("u_star_fall", "u_sword_aura",
+        "星陨剑域", "8秒陷石雨+旋转剑气 全屏AOE", (255, 220, 100)),
+    "combo_ice_laser": ("a_freeze_zone", "a_beam",
+        "冰冻光束", "冰冻激光横打 冻结+高伤5秒", (100, 200, 255)),
+    "combo_meteor_bomb": ("a_bomb", "a_meteor",
+        "陷石轰炸", "大范围陷石爆炸 清屏+火海", (255, 100, 0)),
+    "combo_holy_tornado": ("a_tornado", "a_holy_baptism",
+        "圣光旋风", "圣光龙卷风 无限穿透+回血+击退", (255, 255, 200)),
+}
+
 # ============================================================
 # Part 9: Game Class
 # ============================================================
@@ -2258,7 +2488,7 @@ def _calc_bullet_size(big_shot):
 
 class Game:
     SM='menu';SFS='select';SPA='playing';SPS='pause';SUP='upgrade';SGO='gameover';SVI='victory';SDM='duel_menu';SDS='duel_sel';SDC='duel_countdown';SDP='duel_play';SDD='duel_done'
-    MAX_BULLETS = 300  # 子弹总数上限
+    MAX_BULLETS = 600  # 子弹总数上限
     MAX_ENEMIES = 100  # 敌人总数上限
     MAX_ENEMY_BULLETS = 200  # 敌弹上限
     MAX_FLOATING = 30  # 浮动文字上限
@@ -2296,9 +2526,9 @@ class Game:
         self.duel_mode=False;self.duel_ai=None;self.duel_rounds=0;self.duel_wins=0;self.duel_losses=0;self._ai_upgrades=[];self._player_upgrades=[]
         self.duel_sel=0;self.duel_ai_sel=0;self.duel_winner='';self.duel_upgrade_pending=False
         self.player=None
-        self.enemies=[];self.pb=[];self.eb=[];self.shockwaves=[];self.floating=[]
+        self.enemies=[];self.pb=[];self.eb=[];self.shockwaves=[];self.vortices=[];self.floating=[]
         self.bullet_pool=BulletPool(200)
-        self.wave=0;self.max_wave=150;self.wave_cd=0
+        self.wave=0;self.max_wave=100;self.wave_cd=0
         self.combo=0;self.combo_timer=0;self.max_combo=0
         self.ucc=[];self.ucs=0;self.upgrade_counts={}
         self.revive_timer=0;self.game_over=False;self.q_hold=0
@@ -2320,6 +2550,7 @@ class Game:
         if ft.get('bounce'): self.player.bounce=ft['bounce']
         if ft.get('regen_speed'): self.player.regen_speed=ft['regen_speed']
         if ft.get('regen_amount'): self.player.regen_amount=ft['regen_amount']
+        if ft.get('void_eye'): self.player.void_eye=ft['void_eye']
         self.player.fighter_type=self.fighter_sel
         self.player.fighter_color_map=ft['color_map']
         self.player.fighter_ship=ft['ship']
@@ -2327,7 +2558,7 @@ class Game:
         self.base_obj=Base(bonus=self.base_hp_bonus)
         for b in self.pb: self.bullet_pool.release(b)
         for b in self.eb: self.bullet_pool.release(b)
-        self.enemies=[];self.pb=[];self.eb=[];self.shockwaves=[];self.floating=[]
+        self.enemies=[];self.pb=[];self.eb=[];self.shockwaves=[];self.vortices=[];self.floating=[]
         self.wave=1;self.wave_cd=0;self.combo=0;self.combo_timer=0;self.max_combo=0
         self.upgrade_counts={};self.revive_timer=0;self.game_over=False
         for ak in ft.get('active',{}): self.upgrade_counts[ak]=UPGRADE_POOL.get(ak,{}).get('max',3)
@@ -2343,12 +2574,21 @@ class Game:
         """Spawn enemies for the current wave"""
         wave_num = self.wave
         is_boss = (wave_num in BOSS_CONFIGS)
+        # Wave start visual
+        if not is_boss:
+            self.ps.emit(WIDTH//2, 30, 20, [(100,200,255),(150,230,255),(200,240,255)], speed_range=(1,4), life_range=(15,30), size=3)
         
         if is_boss:
             boss = Boss(wave_num)
             self.enemies.append(boss)
             self.sound.play('boss')
-            self.trigger_flash((255,100,0), 15); self.trigger_shake(6, 20)
+            self.sound.play('super_acq')
+            self.trigger_flash((255,100,0), 20); self.trigger_shake(10, 30)
+            # Boss entrance shockwaves
+            for r in range(30, 400, 25):
+                self.shockwaves.append(Shockwave(WIDTH//2, 60, r, (255, 100, 0), 5, 0))
+            self.ps.emit(WIDTH//2, 60, 40, [(255,100,0),(255,50,0),(255,200,0),(200,0,0)], speed_range=(2,8), life_range=(20,50), size=4)
+            self.floating.append(FloatingText(WIDTH//2, 100, "WARNING!", (255, 0, 0), 40, 90))
         else:
             # Get composition or generate based on wave
             comp = WAVE_ENEMIES.get(wave_num)
@@ -2383,10 +2623,16 @@ class Game:
                 if wave_num >= 30: available.extend(['spread_adv', 'shooter_adv', 'zigzag_adv'])
                 if wave_num >= 35: available.extend(['sniper_adv', 'rusher_adv', 'splitter_adv'])
                 if wave_num >= 40: available.extend(['bomber_adv', 'spiral_adv', 'teleport_adv'])
+                if wave_num >= 8: available.append('berserker')
+                if wave_num >= 12: available.extend(['stunner', 'exploder'])
+                if wave_num >= 18: available.extend(['vampire', 'reflector'])
+                if wave_num >= 25: available.extend(['shield_gen', 'summoner'])
+                if wave_num >= 30: available.extend(['phantom', 'phase'])
+                if wave_num >= 38: available.append('siphon')
+                if wave_num >= 45: available.append('juggernaut')
                 if wave_num >= 45: available.extend(['shield_adv', 'healer_adv', 'mirror_adv', 'parasite_adv', 'swarm_adv', 'turret_adv', 'ghost_adv', 'gravity_adv'])
-                if wave_num >= 51: available.extend(['basic_adv', 'fast_adv', 'tank_adv', 'spread_adv', 'shooter_adv', 'zigzag_adv', 'carrier', 'hacker'])
-                if wave_num >= 71: available.extend(['sniper_adv', 'rusher_adv', 'splitter_adv', 'bomber_adv', 'spiral_adv', 'teleport_adv', 'leech', 'spitter'])
-                if wave_num >= 101: available.extend(['shield_adv', 'healer_adv', 'mirror_adv', 'parasite_adv', 'swarm_adv', 'turret_adv', 'ghost_adv', 'gravity_adv'])
+                if wave_num >= 51: available.extend(['carrier', 'hacker'])
+                if wave_num >= 61: available.extend(['leech', 'spitter', 'iron', 'charger', 'barrager'])
                 
                 count = min(5 + wave_num // 2, 25)
                 comp = [(random.choice(available), 1) for _ in range(count)]
@@ -2403,17 +2649,11 @@ class Game:
         # Show wave name
         wn = WAVE_NAMES.get(wave_num, ('未知', ''))
         self.floating.append(FloatingText(WIDTH//2, HEIGHT//2 - 50, f'第 {wave_num} 波', NEON_YELLOW, 32))
-        chapter = 1 if wave_num <= 50 else (2 if wave_num <= 100 else 3)
+        chapter = 1
         self.floating.append(FloatingText(WIDTH//2, HEIGHT//2 - 10, wn[0], NEON_CYAN, 22))
         self.floating.append(FloatingText(WIDTH//2, HEIGHT//2 + 24, f'第{chapter}章', NEON_YELLOW, 18))
         # Fighter evolution on chapter change
-        if chapter >= 2 and not getattr(self, '_fighter_evolution', None):
-            self._fighter_evolution = 'mk2' if chapter == 2 else 'mutant'
-            ft_name = FIGHTERS[self.fighter_sel]['name']
-            evo_name = f'{ft_name} Mk-II' if chapter == 2 else f'{ft_name} 异化体'
-            self.player.atk += 2; self.player.max_hp += 3; self.player.hp += 3; self.player.speed += 0.5
-            self.floating.append(FloatingText(WIDTH//2, HEIGHT//2 + 50, f'进化: {evo_name}', (255,200,0), 22, 120))
-            self.ps.emit(self.player.x, self.player.y, 40, (255,200,0))
+        pass  # Fighter evolution removed (single chapter)
         self.wave_started = True
     def handle_events(self):
         for ev in pygame.event.get():
@@ -2452,6 +2692,7 @@ class Game:
                     if ev.key==pygame.K_LEFT: self.fighter_sel=max(0,self.fighter_sel-1)
                     elif ev.key==pygame.K_RIGHT: self.fighter_sel=min(9,self.fighter_sel+1)
                     elif ev.key==pygame.K_RETURN: self.start_game()
+                    elif ev.key==pygame.K_SPACE: self.fighter_sel=10; self.start_game()  # Hidden character shortcut
                     elif ev.key==pygame.K_ESCAPE: self.state=Game.SM
                 elif self.state==Game.SPA:
                     if ev.key==pygame.K_ESCAPE: self.state=Game.SPS
@@ -2465,7 +2706,10 @@ class Game:
                                 self.sound.play('upgrade')
                 elif self.state==Game.SPS:
                     if ev.key==pygame.K_ESCAPE: self.state=Game.SPA
-                    elif ev.key==pygame.K_q: self.state=Game.SM;self.player=None;self.base_obj=None;self.enemies=[];self.pb=[];self.eb=[];self.drones=[]
+                    elif ev.key==pygame.K_q:
+                        for _b in self.pb: self.bullet_pool.release(_b)
+                        for _b in self.eb: self.bullet_pool.release(_b)
+                        self.state=Game.SM;self.player=None;self.base_obj=None;self.enemies=[];self.pb=[];self.eb=[];self.drones=[];self.floating=[];self.shockwaves=[]
                 elif self.state==Game.SUP:
                     if ev.key==pygame.K_LEFT: self.ucs=max(0,self.ucs-1)
                     elif ev.key==pygame.K_RIGHT: self.ucs=min(len(self.ucc)-1,self.ucs+1)
@@ -2484,7 +2728,7 @@ class Game:
                 elif self.state==Game.SDP: self._click_active(ev.pos)
                 elif self.state==Game.SFS:
                     mx,my=ev.pos
-                    for i in range(10):
+                    for i in range(10):  # 10 visible, hidden not clickable
                         col=i%5;row=i//5;cx=25+col*132;cy=90+row*310
                         if cx<=mx<=cx+122 and cy<=my<=cy+290: self.fighter_sel=i;break
                 elif self.state==Game.SUP:
@@ -2512,6 +2756,9 @@ class Game:
         for sw in self.shockwaves: sw.update()
         self.shockwaves=[sw for sw in self.shockwaves if sw.alive]
         if len(self.shockwaves) > Game.MAX_SHOCKWAVES: self.shockwaves = self.shockwaves[-Game.MAX_SHOCKWAVES:]
+        for vx in self.vortices: vx.update(self.enemies, self.ps)
+        self.vortices=[vx for vx in self.vortices if vx.alive]
+        if len(self.vortices) > 200: self.vortices = self.vortices[-200:]
         # 天气系统(第二章开始)
         # Background music control
         if self.state==Game.SPA and self.player and self.player.alive:
@@ -2535,9 +2782,7 @@ class Game:
             if self.weather_cd<=0:
                 _w_chance = {1: 0.05, 2: 0.20, 3: 0.40}.get(chapter, 0.05)
                 if random.random()<_w_chance:
-                    _pool = ['meteor_shower','acid_rain','sandstorm','toxic_fog']
-                    if chapter >= 2: _pool += ['lightning','blizzard','flood']
-                    if chapter >= 3: _pool += ['solar_wind','thunderstorm','earthquake']
+                    _pool = ['meteor_shower','acid_rain','sandstorm','toxic_fog','lightning','blizzard','flood','solar_wind','thunderstorm','earthquake']
                     kind = random.choice(_pool)
                     self.weather_kind=kind; self.weather_timer=random.randint(360,600)
                     wn = {'meteor_shower':'陨石雨来袭!','acid_rain':'酸雨降临!','lightning':'雷暴来袭!','solar_wind':'太阳风暴发!','blizzard':'暴风雪来袭!','thunderstorm':'雷暴雨来袭!','sandstorm':'沙尘暴来袭!','toxic_fog':'毒雾笼罩!','flood':'洪水来袭!','earthquake':'地震!'}
@@ -2699,6 +2944,241 @@ class Game:
                         if e.alive and math.hypot(e.x-self.player.x,e.y-self.player.y) < 120:
                             e.take_damage(10)
                     self.ps.emit(self.player.x, self.player.y, 10, (200,50,50))
+            # Time stop: freeze all enemies and bullets
+            if getattr(self.player, '_time_stop_timer', 0) > 0:
+                self.player._time_stop_timer -= 1
+                for e in self.enemies:
+                    if e.alive: e.freeze_timer = max(getattr(e,'freeze_timer',0), 10)
+                for eb in self.eb:
+                    if not hasattr(eb, '_frozen') or not eb._frozen:
+                        eb._frozen = True; eb._orig_vx = eb.vx; eb._orig_vy = eb.vy
+                        eb.vx = 0; eb.vy = 0
+                if self.player._time_stop_timer <= 0:
+                    for eb in self.eb:
+                        if hasattr(eb, '_frozen') and eb._frozen:
+                            eb.vx = eb._orig_vx; eb.vy = eb._orig_vy; eb._frozen = False
+            # Black hole: pull enemies toward center
+            if getattr(self.player, '_black_hole_timer', 0) > 0:
+                self.player._black_hole_timer -= 1
+                bx, by = self.player._black_hole_x, self.player._black_hole_y
+                bh_radius = getattr(self.player, '_black_hole_radius', 300)
+                bh_lv = getattr(self.player, '_black_hole_lv', 1)
+                bh_dmg = {1:5, 2:10, 3:20}.get(bh_lv, 5)
+                pull_str = {1:3, 2:5, 3:8}.get(bh_lv, 3)
+                for e in self.enemies:
+                    if e.alive and not isinstance(e, Boss):
+                        dx = bx - e.x; dy = by - e.y
+                        d = max(1, math.hypot(dx, dy))
+                        if d < bh_radius:
+                            # Closer = stronger pull (slow at edge, fast near center)
+                            proximity = max(0, 1.0 - d / bh_radius)
+                            pull_speed = pull_str * (1.0 + proximity * 6.0)
+                            e.x += dx / d * pull_speed; e.y += dy / d * pull_speed
+                            if d < 60:
+                                # 1 damage per 0.1s (6 frames), doubling each tick, max 1000
+                                if not hasattr(self, '_bh_dmg_mult'): self._bh_dmg_mult = {}
+                                _eid = id(e)
+                                if self.mt % 6 == 0:
+                                    _mult = self._bh_dmg_mult.get(_eid, 1)
+                                    _dmg = min(1000, _mult)
+                                    e.take_damage(_dmg)
+                                    self._bh_dmg_mult[_eid] = min(1000, _mult * 2)
+                if self.mt % 5 == 0: self.ps.emit(bx + random.randint(-20,20), by + random.randint(-20,20), 3, (100,0,150))
+            # Star fall: random meteors
+            if getattr(self.player, '_star_fall_timer', 0) > 0:
+                self.player._star_fall_timer -= 1
+                sf_lv = getattr(self.player, '_star_fall_lv', 1)
+                interval = {1:24, 2:16, 3:10}.get(sf_lv, 24)
+                hit_radius = {1:60, 2:80, 3:100}.get(sf_lv, 60)
+                if self.mt % interval == 0:
+                    sx = random.randint(40, WIDTH - 40)
+                    dmg_mult = {1:2, 2:3, 3:5}.get(sf_lv, 2)
+                    for e in self.enemies:
+                        if e.alive and abs(e.x - sx) < hit_radius:
+                            e.take_damage(self.player.atk * dmg_mult)
+                    self.ps.emit(sx, HEIGHT//2, 15, (255,200,100))
+                    self.shockwaves.append(Shockwave(sx, HEIGHT//2, hit_radius, (255,200,100), 4, self.player.atk))
+                    # Lv3: extra explosion
+                    if sf_lv >= 3:
+                        self.shockwaves.append(Shockwave(sx, HEIGHT//2, hit_radius * 2, (255,150,50), 3, self.player.atk * 2))
+            # Sword aura: rotating damage around player
+            if getattr(self.player, '_sword_aura_timer', 0) > 0:
+                self.player._sword_aura_timer -= 1
+                sa_lv = getattr(self.player, '_sword_aura_lv', 1)
+                sa_blades = getattr(self.player, '_sword_aura_blades', 3)
+                sa_dmg_mult = {1:0.5, 2:1.0, 3:2.0}.get(sa_lv, 0.5)
+                sa_hit_r = {1:30, 2:40, 3:50}.get(sa_lv, 30)
+                if self.mt % 10 == 0:
+                    ang = (self.mt * 0.1) % (2 * math.pi)
+                    for i in range(sa_blades):
+                        a = ang + i * (2 * math.pi / sa_blades)
+                        ax = self.player.x + int(math.cos(a) * 70)
+                        ay = self.player.y + int(math.sin(a) * 70)
+                        for e in self.enemies:
+                            if e.alive and math.hypot(e.x - ax, e.y - ay) < sa_hit_r:
+                                e.take_damage(max(2, int(self.player.atk * sa_dmg_mult)))
+                        self.ps.emit(ax, ay, 3, (255,255,200))
+                    if sa_lv >= 3 and self.mt % 60 == 0:
+                        self.shockwaves.append(Shockwave(self.player.x, self.player.y, 100, (255,255,200), 3, self.player.atk))
+            # Void Storm: spawn attracting vortices and fire ring bullets
+            if getattr(self.player, '_void_storm_timer', 0) > 0:
+                self.player._void_storm_timer -= 1
+                vs_lv = getattr(self.player, '_void_storm_lv', 1)
+                cx, cy = WIDTH//2, HEIGHT//2
+                if self.mt % 60 == 0:
+                    if len(self.vortices) < 200:
+                        self.vortices.append(VoidVortex(cx + random.randint(-80, 80), cy + random.randint(-60, 60), radius=240, strength=12, life=180, damage=max(1, getattr(self.player, 'atk', 1)), pb=self.pb, atk=getattr(self.player, 'atk', 1), shockwaves=self.shockwaves, ShockwaveCls=Shockwave, gb=self.gb, game=self))
+                # Ring bullets outward
+                ring_interval = {1:20, 2:12, 3:6}.get(vs_lv, 20)
+                if self.mt % ring_interval == 0:
+                    self.sound.play('hit')
+                    num_bullets = {1:12, 2:18, 3:24}.get(vs_lv, 12)
+                    for bi in range(num_bullets):
+                        ang = bi * (2 * math.pi / num_bullets) + self.mt * 0.02
+                        bvx = math.cos(ang) * 5
+                        bvy = math.sin(ang) * 5
+                        b = Bullet(cx, cy, bvx, bvy, (180,50,255), 6, self.player.atk, True)
+                        b._spiral_omega = 0.03  # spiral rotation
+                        self.pb.append(b)
+                if self.mt % 3 == 0:
+                    for arm in range(3):
+                        angle = (self.mt * 0.12 + arm * 2.094) % (2 * math.pi)
+                        vx = cx + int(math.cos(angle) * 120)
+                        vy = cy + int(math.sin(angle) * 120)
+                        self.ps.emit(vx, vy, 3, (180,50,255))
+                if self.mt % 20 == 0:
+                    self.shockwaves.append(Shockwave(cx, cy, random.randint(80, 250), (150,0,255), 3, 0))
+
+        # ===== Combo Runtime Effects =====
+        _p = self.player
+        cx, cy = WIDTH // 2, HEIGHT // 2
+
+        if getattr(_p, '_combo_orbital_timer', 0) > 0:
+            _p._combo_orbital_timer -= 1
+            _p._combo_orbital_tick = getattr(_p, '_combo_orbital_tick', 0) + 1
+            # Sweep laser across screen every 2 frames
+            if _p._combo_orbital_tick % 2 == 0:
+                sweep_x = int((_p._combo_orbital_tick * 8) % (WIDTH + 100) - 50)
+                for e in self.enemies:
+                    if e.alive and abs(e.x - sweep_x) < 60:
+                        e.take_damage(max(5, _p.atk * 2))
+                self.ps.emit(sweep_x, 0, 6, (255, 200, 0), speed_range=(1, 3), life_range=(5, 15), size=3)
+                if _p._combo_orbital_tick % 10 == 0:
+                    self.shockwaves.append(Shockwave(sweep_x, cy, 80, (255, 200, 0), 3, _p.atk))
+
+        if getattr(_p, '_combo_plasma_timer', 0) > 0:
+            _p._combo_plasma_timer -= 1
+            if _p._combo_plasma_timer <= 0:
+                _p.shoot_cd_max = getattr(_p, '_combo_plasma_restore_cd', 15)
+
+        if getattr(_p, '_combo_emp_timer', 0) > 0:
+            _p._combo_emp_timer -= 1
+            _p._combo_emp_tick = getattr(_p, '_combo_emp_tick', 0) + 1
+            if _p._combo_emp_tick % 15 == 0:  # every 0.25s
+                targets = [e for e in self.enemies if e.alive]
+                if targets:
+                    t = random.choice(targets)
+                    t.take_damage(max(5, _p.atk))
+                    t.stun_timer = max(getattr(t, 'stun_timer', 0), 30)
+                    self.ps.emit(t.x, t.y, 20, [(0,255,200),(100,255,255),(200,255,200)], speed_range=(2, 6), life_range=(10, 30), size=3)
+                    self.shockwaves.append(Shockwave(t.x, t.y, 50, (0, 255, 200), 3, 0))
+            if _p._combo_emp_tick % 4 == 0:
+                self.ps.emit(random.randint(0, WIDTH), random.randint(0, HEIGHT), 3, [(0,200,255),(100,255,200)], speed_range=(1,4), life_range=(5,15), size=2)
+
+        if getattr(_p, '_combo_barrier_timer', 0) > 0:
+            _p._combo_barrier_timer -= 1
+            _p._combo_barrier_tick = getattr(_p, '_combo_barrier_tick', 0) + 1
+            if _p._combo_barrier_tick % 12 == 0:  # every 0.2s
+                _p.hp = min(_p.max_hp, _p.hp + 2)
+                if self.base_obj: self.base_obj.hp = min(self.base_obj.max_hp, self.base_obj.hp + 1)
+            # Reflect enemy bullets
+            if _p._combo_barrier_tick % 6 == 0:
+                for eb in list(self.eb):
+                    if eb.alive:
+                        reflected = Bullet(eb.x, eb.y, -eb.vx * 1.5, -eb.vy * 1.5, (100, 200, 255), 8, max(5, _p.atk * 2), True)
+                        self.pb.append(reflected)
+                        eb.alive = False
+                self.ps.emit(_p.x, _p.y, 5, [(100,200,255),(150,230,255),(200,240,255)], speed_range=(1,3), life_range=(8,18), size=2)
+
+        if getattr(_p, '_combo_abyss_timer', 0) > 0:
+            _p._combo_abyss_timer -= 1
+            if _p._combo_abyss_timer <= 0:
+                _p.speed = getattr(_p, '_combo_abyss_orig_speed', 2.5)
+                _p.atk = max(1, _p.atk // 5)
+            if self.mt % 6 == 0:
+                self.ps.emit(_p.x + random.randint(-25, 25), _p.y + random.randint(-25, 25), 5, [(255,50,0),(255,100,0),(255,150,0),(200,0,0)], speed_range=(1,4), life_range=(8,20), size=3)
+
+        if getattr(_p, '_combo_toxic_timer', 0) > 0:
+            _p._combo_toxic_timer -= 1
+            _p._combo_toxic_tick = getattr(_p, '_combo_toxic_tick', 0) + 1
+            if _p._combo_toxic_tick % 30 == 0:  # every 0.5s
+                for e in self.enemies:
+                    if e.alive:
+                        e.poison_dps = min(20, getattr(e, 'poison_dps', 0) + 1)
+                        e.poison_timer = max(getattr(e, 'poison_timer', 0), 60)
+            if self.mt % 8 == 0:
+                self.ps.emit(random.randint(0, WIDTH), random.randint(0, HEIGHT), 4, [(0,200,0),(0,255,0),(100,255,100),(0,150,0)], speed_range=(1,3), life_range=(10,25), size=2)
+
+        # combo_ice_laser: sweeping freeze laser
+        if getattr(_p, '_combo_icelaser_timer', 0) > 0:
+            _p._combo_icelaser_timer -= 1
+            _p._combo_icelaser_tick = getattr(_p, '_combo_icelaser_tick', 0) + 1
+            if _p._combo_icelaser_tick % 3 == 0:
+                sweep_x = int((_p._combo_icelaser_tick * 12) % (WIDTH + 100) - 50)
+                for e in self.enemies:
+                    if e.alive and abs(e.x - sweep_x) < 50:
+                        e.take_damage(max(3, _p.atk))
+                        e.freeze_timer = max(getattr(e, 'freeze_timer', 0), 30)
+                        e.slow_mult = min(getattr(e, 'slow_mult', 1.0), 0.2)
+                        e.slow_timer = max(getattr(e, 'slow_timer', 0), 30)
+                self.ps.emit(sweep_x, 0, 5, (100, 200, 255), speed_range=(1, 3), life_range=(5, 12), size=3)
+                if _p._combo_icelaser_tick % 12 == 0:
+                    self.shockwaves.append(Shockwave(sweep_x, cy, 70, (100, 200, 255), 3, _p.atk))
+
+        # combo_holy_tornado: persistent tornado with healing
+        if getattr(_p, '_combo_holytornado_timer', 0) > 0:
+            _p._combo_holytornado_timer -= 1
+            _p._combo_holytornado_tick = getattr(_p, '_combo_holytornado_tick', 0) + 1
+            if _p._combo_holytornado_tick % 15 == 0:
+                # Tornado damages and pushes enemies
+                for e in self.enemies:
+                    if e.alive and math.hypot(e.x - _p.x, e.y - _p.y) < 250:
+                        e.take_damage(max(3, _p.atk))
+                        e.y -= 30
+                # Heal player
+                _p.hp = min(_p.max_hp, _p.hp + 1)
+            if _p._combo_holytornado_tick % 4 == 0:
+                ang = (_p._combo_holytornado_tick * 0.2) % (2 * math.pi)
+                for arm in range(3):
+                    a = ang + arm * 2.094
+                    ax = _p.x + int(math.cos(a) * 80)
+                    ay = _p.y + int(math.sin(a) * 80)
+                    self.ps.emit(ax, ay, 2, (255, 255, 200))
+
+        # combo_star_sword: meteor rain + rotating sword
+        if getattr(_p, '_combo_starsword_timer', 0) > 0:
+            _p._combo_starsword_timer -= 1
+            _p._combo_starsword_tick = getattr(_p, '_combo_starsword_tick', 0) + 1
+            # Meteor rain: every 10 frames
+            if _p._combo_starsword_tick % 10 == 0:
+                sx = random.randint(40, WIDTH - 40)
+                for e in self.enemies:
+                    if e.alive and abs(e.x - sx) < 100:
+                        e.take_damage(max(5, _p.atk * 2))
+                self.ps.emit(sx, cy, 12, (255, 220, 100))
+                self.shockwaves.append(Shockwave(sx, cy, 100, (255, 220, 100), 3, _p.atk))
+            # Rotating sword: every 8 frames
+            if _p._combo_starsword_tick % 8 == 0:
+                ang = (_p._combo_starsword_tick * 0.15) % (2 * math.pi)
+                for blade in range(5):
+                    a = ang + blade * (2 * math.pi / 5)
+                    ax = _p.x + int(math.cos(a) * 120)
+                    ay = _p.y + int(math.sin(a) * 120)
+                    for e in self.enemies:
+                        if e.alive and math.hypot(e.x - ax, e.y - ay) < 60:
+                            e.take_damage(max(3, _p.atk))
+                    self.ps.emit(ax, ay, 5, [(255,255,200),(255,220,100),(255,255,255)], speed_range=(1,4), life_range=(8,20), size=3)
+
         if self.drones and self.player and self.base_obj:
             new_drones = []
             for dr in self.drones:
@@ -2710,7 +3190,7 @@ class Game:
                 # Drone shooting: 1 bullet/sec, each drone targets different enemy
                 dr['shoot_cd'] -= 1
                 if dr['shoot_cd'] <= 0:
-                    dr['shoot_cd'] = 60  # 1 second cooldown
+                    dr['shoot_cd'] = 15 if dr.get('_combo_plasma') else 60  # combo drones shoot 4x faster
                     # Find which enemies are already targeted by other drones
                     targeted = set()
                     for other_dr in self.drones:
@@ -2793,15 +3273,12 @@ class Game:
                         if self.player.bounce > 0: b.bounce = True
                         if self.player.vampire > 0: b.vampire = self.player.vampire
                         if self.player.stun > 0: b.stun = self.player.stun
-                        _w = self.wave; _ch = 1 if _w <= 50 else (2 if _w <= 100 else 3)
+                        _w = self.wave; _ch = 1
                         _uc = self.upgrade_counts
                         if _ch == 1:
                             if _uc.get('c1_armor_break',0) > 0: b.armor_break = _uc['c1_armor_break']
                             if _uc.get('c1_chain',0) > 0: b.chain = _uc['c1_chain']
                             if _uc.get('c1_mark',0) > 0: b.mark = _uc['c1_mark']
-                        if _ch == 2:
-                            if _uc.get('c2_gravity_field',0) > 0: b.gravity_field = _uc['c2_gravity_field']
-                            if _uc.get('c2_disintegrate',0) > 0: b.disintegrate = _uc['c2_disintegrate']
                         self.pb.append(b)
             # Drone system: orbiting drones with HP
         elif not self.game_over:
@@ -2819,10 +3296,16 @@ class Game:
         
         self._update_enemies_real()
     def _update_enemies_real(self):
+        if not self.player: return
         # Update all enemies
         eb_new=[]
         for e in list(self.enemies):
             e.update(self.enemies, self.player)
+            # Void Eye pull effect: smooth pull movement
+            if getattr(e, '_void_pull_timer', 0) > 0:
+                e._void_pull_timer -= 1
+                e.x += e._void_pull_x / 15
+                e.y += e._void_pull_y / 15
             if isinstance(e,Boss):
                 eb_new.extend(e.shoot(self.player))
                 if e.should_summon()>0 and e._phase1_summon:
@@ -2854,6 +3337,15 @@ class Game:
                 if not e.alive or isinstance(e, Boss): continue
                 if e.ghost_phase: continue
                 if abs(e.x - self.base_obj.x) < (e.w // 2 + self.base_obj.w // 2) and abs(e.y - self.base_obj.y) < (e.h // 2 + self.base_obj.h // 2):
+                    # Stunner: stun player on contact
+                    if e.etype == 'stunner' and self.player and self.player.alive:
+                        self.player.stun_timer = max(getattr(self.player, 'stun_timer', 0), 30)
+                    # Vampire: heal on contact
+                    if e.etype == 'vampire':
+                        e.hp = min(e.max_hp, e.hp + 2)
+                    # Iron: reduce incoming bullet damage
+                    if e.etype == 'iron':
+                        e.invincible = max(getattr(e,'invincible',0), 5)
                     _base_old_hp = self.base_obj.hp
                     self.base_obj.take_damage(e.contact_dmg)
                     # 防御超之变基地特效
@@ -2875,8 +3367,24 @@ class Game:
                     else: e.y -= 200
                     if self.base_obj.hp <= 0: self.game_over = True; self.state = Game.SGO; return
         
-        # Update bullets
-        for b in self.pb: b.update(self.enemies)
+        # Update bullets + trail particles
+        for b in self.pb:
+            b.update(self.enemies)
+            if b.alive and b.friendly and getattr(b, '_trail_tick', 0) % 3 == 0:
+                self.ps.emit(b.x, b.y, 1, b.color, speed_range=(0,1), life_range=(3,8), size=1)
+        # Void Eye: all player bullets get 0.2 homing toward void-marked enemy
+        if getattr(self.player, 'void_eye', 0) > 0 and getattr(self.player, '_void_target', None):
+            vt = self.player._void_target
+            if getattr(vt, 'alive', False):
+                for b in self.pb:
+                    if b.alive and b.friendly:
+                        dx = vt.x - b.x; dy = vt.y - b.y
+                        d = max(1, math.hypot(dx, dy))
+                        b.vx += (dx / d) * 0.2; b.vy += (dy / d) * 0.2
+                        spd = math.hypot(b.vx, b.vy)
+                        if spd > 10: b.vx = b.vx / spd * 10; b.vy = b.vy / spd * 10
+            else:
+                self.player._void_target = None
         dead_pb=[b for b in self.pb if not b.alive]; self.pb=[b for b in self.pb if b.alive]
         for b in dead_pb: self.bullet_pool.release(b)
         for b in self.eb: b.update(None)
@@ -2929,8 +3437,9 @@ class Game:
             # 波次切换时清空所有子弹，防止残留子弹攻击
             for b in self.eb: self.bullet_pool.release(b)
             self.eb=[]
-            for b in self.pb: self.bullet_pool.release(b)
-            self.pb=[]
+            if not any(getattr(vx, "exploded", False) for vx in self.vortices):
+                for b in self.pb: self.bullet_pool.release(b)
+                self.pb=[]
             # 进入升级界面前，若玩家死亡则先复活
             if self.player and not self.player.alive:
                 self.player.alive=True;self.player.hp=self.player.max_hp
@@ -2943,9 +3452,12 @@ class Game:
         if not self.player or not self.player.alive: return
         if self.player.shoot_cd>0: return
         # 检查子弹数量上限
+        if len(self.pb) >= Game.MAX_BULLETS:
+            self.player.shoot_cd = 3  # back off briefly to avoid frame-by-frame spinning
+            return
         # 30 frames = 0.5 seconds initial interval
-        # 超质变·射速: 强制一帧一发
-        if self.player.super_mut == 1:
+        # 超质变·射速: 强制一帧一发; 高攻速(>=5)也允许一帧一发避免断续
+        if self.player.super_mut == 1 or self.player.atk_speed >= 5:
             _shoot_min = 0
         else:
             _shoot_min = 1
@@ -2976,7 +3488,6 @@ class Game:
         if self.player.knockback>0: b.knockback=self.player.knockback
         if self.player.bounce>0: b.bounce=True
 
-
         if self.player.vampire>0: b.vampire=self.player.vampire
         if self.player.stun>0: b.stun=self.player.stun
         # 质变I 子弹属性
@@ -2992,15 +3503,12 @@ class Game:
             b._mut1_heal_hit = self.player._mut1_heal_hit
         if getattr(self.player, '_mut1_aoe_hit', 0) > 0:
             b._mut1_aoe_hit = self.player._mut1_aoe_hit
-        _w = self.wave; _ch = 1 if _w <= 50 else (2 if _w <= 100 else 3)
+        _w = self.wave; _ch = 1
         _uc = self.upgrade_counts
         if _ch == 1:
             if _uc.get('c1_armor_break',0) > 0: b.armor_break = _uc['c1_armor_break']
             if _uc.get('c1_chain',0) > 0: b.chain = _uc['c1_chain']
             if _uc.get('c1_mark',0) > 0: b.mark = _uc['c1_mark']
-        if _ch == 2:
-            if _uc.get('c2_gravity_field',0) > 0: b.gravity_field = _uc['c2_gravity_field']
-            if _uc.get('c2_disintegrate',0) > 0: b.disintegrate = _uc['c2_disintegrate']
         # Mutation super effects per fighter
         if self.player.mutation >= 3:
             _ft = self.player.fighter_type
@@ -3042,6 +3550,7 @@ class Game:
             self.sound.play('super_burst')
             self.ps.emit(bx, by, 8, [(255,100,255),(150,0,255),(255,0,200),(100,200,255)], speed_range=(2,6), life_range=(8,18), size=2)
             for _i in range(10):
+                if len(self.pb) >= Game.MAX_BULLETS: break
                 _ang = math.radians(random.uniform(-45, 45))
                 _spd = 5.0
                 _vx = math.sin(_ang) * _spd
@@ -3063,9 +3572,11 @@ class Game:
             old_b = self.pb.pop()  # remove main bullet
             self.bullet_pool.release(old_b)  # 归还到对象池
             for ang_deg in [-20, 20]:
+                if len(self.pb) >= Game.MAX_BULLETS: break
                 ang = math.radians(ang_deg)
                 vx = math.sin(ang) * 4.8; vy = -math.cos(ang) * 4.8
                 for _ in range(2):
+                    if len(self.pb) >= Game.MAX_BULLETS: break
                     sb = self.gb(bx, by, vx, vy, bc, 9, 1, True)
                     if getattr(self.player, '_mut1_split', False): sb._mut1_age = 0; sb._mut1_split = True
                     if getattr(self.player, '_mut1_heal_hit', 0) > 0: sb._mut1_heal_hit = self.player._mut1_heal_hit
@@ -3080,6 +3591,7 @@ class Game:
             old_b = self.pb.pop()  # remove main bullet
             self.bullet_pool.release(old_b)  # 归还到对象池
             for ang_deg in [-20, 0, 20]:
+                if len(self.pb) >= Game.MAX_BULLETS: break
                 ang = math.radians(ang_deg)
                 vx = math.sin(ang) * 4.8; vy = -math.cos(ang) * 4.8
                 sb = self.gb(bx, by, vx, vy, bc, 9, 1, True)
@@ -3096,6 +3608,7 @@ class Game:
             old_b = self.pb.pop()  # remove main bullet
             self.bullet_pool.release(old_b)
             for ang_deg in [-45, -35, -25, -15, -5, 5, 15, 25, 35, 45]:
+                if len(self.pb) >= Game.MAX_BULLETS: break
                 ang = math.radians(ang_deg)
                 vx = math.sin(ang) * 4.8; vy = -math.cos(ang) * 4.8
                 sb = self.gb(bx, by, vx, vy, bc, 9, 1, True)
@@ -3112,6 +3625,7 @@ class Game:
             old_b = self.pb.pop()  # remove main bullet
             self.bullet_pool.release(old_b)  # 归还到对象池
             for ang_deg in [-24, -12, 0, 12, 24]:
+                if len(self.pb) >= Game.MAX_BULLETS: break
                 ang = math.radians(ang_deg)
                 vx = math.sin(ang) * 4.8; vy = -math.cos(ang) * 4.8
                 sb = self.gb(bx, by, vx, vy, bc, 9, 1, True)
@@ -3126,7 +3640,6 @@ class Game:
 
         # Holy Baptism - fire bullets at all enemies every 2 seconds
 
-
         # 一级质变大招：仅雷霆战机(ft=0)射击时5%概率触发弹幕风暴
         if self.player.fighter_type == 0 and self.player.mutation >= 1 and getattr(self.player, 'mutation_proc_chance', 0) == 0:
             self.player.mutation_proc_chance = 5  # 初始5%
@@ -3136,6 +3649,7 @@ class Game:
                 _proc_count = 60 if self.player.mutation >= 4 else 30
                 _proc_spread = 60 if self.player.mutation >= 4 else 90
                 for i in range(_proc_count):
+                    if len(self.pb) >= Game.MAX_BULLETS: break
                     ang_deg = -_proc_spread/2 + i * (_proc_spread / max(1, _proc_count - 1))
                     ang = math.radians(ang_deg)
                     vx = math.sin(ang) * 8
@@ -3152,6 +3666,7 @@ class Game:
                 _thunder_count = 120 if self.player.mutation >= 4 else 60
                 _thunder_spread = 120 if self.player.mutation >= 4 else 90
                 for i in range(_thunder_count):
+                    if len(self.pb) >= Game.MAX_BULLETS: break
                     ang_deg = -_thunder_spread/2 + i * (_thunder_spread / max(1, _thunder_count - 1))
                     ang = math.radians(ang_deg)
                     vx = math.sin(ang) * 10
@@ -3207,8 +3722,14 @@ class Game:
                     if len(self.floating) < Game.MAX_FLOATING:
                         self.floating.append(FloatingText(px, py-25, '减伤!', (100, 180, 255), 18, 25))
                 elif not was_invincible and self.player.hp < _old_hp:
-                    self.sound.play('hurt');self.ps.emit(px,py,8,NEON_RED)
-                    self.trigger_flash((255,0,0), 10); self.trigger_shake(4, 8)
+                    self.sound.play('hurt')
+                    self.ps.emit(px,py,15,[(255,0,0),(255,50,50),(255,100,100),(200,0,0)],speed_range=(2,6),life_range=(10,25),size=3)
+                    self.trigger_flash((255,0,0), 12); self.trigger_shake(6, 12)
+                    # Danger vignette when low HP
+                    if self.player.hp <= 2:
+                        self.trigger_flash((255,0,0), 20)
+                        self.trigger_shake(8, 15)
+                        self.sound.play('hurt')
                     if len(self.floating) < Game.MAX_FLOATING:
                         self.floating.append(FloatingText(px,py-20,'-1',NEON_RED,22))
                 b.alive=False;continue
@@ -3235,15 +3756,48 @@ class Game:
                 eff_dmg = b.damage
                 if b.pierce and self.player and getattr(self.player, 'pierce', 0) >= 3 and b.pierce_hits > 0:
                     eff_dmg = b.damage * (2 ** b.pierce_hits)
-                e.take_damage(eff_dmg)
+                if getattr(b, '_void_burst', False):
+                    e.take_damage(1);self.sound.play('hit');self.ps.emit(e.x,e.y,8,NEON_ORANGE);self.ps.emit(e.x,e.y,4,WHITE);b.alive=False;continue
                 self.sound.play('hit');self.ps.emit(e.x,e.y,8,NEON_ORANGE);self.ps.emit(e.x,e.y,4,WHITE)
-                # 伤害数字反馈
+                _has_ve = getattr(self.player, "void_eye", 0) > 0 if self.player else False
+                if not _has_ve:
+                    e.take_damage(eff_dmg)
                 if len(self.floating) < Game.MAX_FLOATING:
                     self.floating.append(FloatingText(e.x,e.y-10,f'-{eff_dmg}',NEON_YELLOW,14))
+                # Void Eye: any hit triggers mark + escalating damage + vortex
+                _vt = getattr(self.player, "_void_target", None) if self.player else None
+                if getattr(self.player, "void_eye", 0) > 0:
+                    if _vt is not e:
+                        self.player._void_target = e
+                        self.player._void_dmg_mult = 1.0
+                        self.floating.append(FloatingText(e.x, e.y-20, '\\u9501\\u5b9a', (180,50,255), 18, 40))
+                    _mult = getattr(self.player, "_void_dmg_mult", 1.0)
+                    eff_dmg = -(-int(eff_dmg * _mult) // 1)
+                    self.player._void_dmg_mult = _mult * 2.5
+                    e.stun_timer = max(getattr(e, "stun_timer", 0), 300)
+                    vortex_dmg = eff_dmg if eff_dmg > 0 else max(1, getattr(self.player, "atk", 1))
+                    if len(self.vortices) < 200:
+                        self.vortices.append(VoidVortex(e.x, e.y, radius=200, strength=8, life=180, damage=vortex_dmg, pb=self.pb, atk=getattr(self.player, "atk", 1), shockwaves=self.shockwaves, ShockwaveCls=Shockwave, gb=self.gb, game=self))
+                    self.ps.emit(e.x, e.y, 12, (180,50,255))
+                # On death of void-marked enemy: pull nearby + re-mark
+                if _vt is e and not e.alive:
+                    self.player._void_target = None
+                    self.player._void_dmg_mult = 1.0
+                    for _oe in self.enemies:
+                        if _oe.alive and _oe is not e:
+                            _dx = e.x - _oe.x; _dy = e.y - _oe.y
+                            _d = max(1, math.hypot(_dx, _dy))
+                            if _d < 200:
+                                _oe._void_pull_x = _dx / _d * 50
+                                _oe._void_pull_y = _dy / _d * 50
+                                _oe._void_pull_timer = 15
+                    self.shockwaves.append(Shockwave(e.x, e.y, 120, (180,50,255), 4, 0))
                 if b.freeze>0 and not ('immune_fb' in getattr(e, 'etype', '')):
                     freeze_dur = 150 if b.freeze==1 else 300  # Lv1:2.5s Lv2:5s
                     e.slow_mult = min(getattr(e, 'slow_mult', 1.0), 0.5 if b.freeze==1 else 0.4)
                     e.slow_timer = max(getattr(e, 'slow_timer', 0), freeze_dur)
+                    # Ice freeze adds 10-second stun
+                    e.stun_timer = max(getattr(e, 'stun_timer', 0), 600)
                 if b.knockback>0 and not isinstance(e,Boss) and not ('immune_fb' in getattr(e, 'etype', '')):
                     kb = getattr(b, 'knockback_px', {1:20, 2:50, 3:80}.get(b.knockback, 20))
                     e.y -= kb  # push enemy backward (upward)
@@ -3258,20 +3812,6 @@ class Game:
                     e.mark_timer = max(getattr(e, 'mark_timer', 0), {1:180,2:240,3:300}.get(b.mark,180))
                 if getattr(e, 'mark_timer', 0) > 0 and getattr(b, 'mark', 0) > 0:
                     eff_dmg = int(eff_dmg * {1:1.3,2:1.5,3:1.8}.get(b.mark,1.3))
-                if getattr(b, 'gravity_field', 0) > 0 and not isinstance(e, Boss):
-                    gfr = {1:100,2:140,3:180}.get(b.gravity_field,100)
-                    _gf_affected = 0
-                    for oe in self.enemies:
-                        if _gf_affected >= 10: break
-                        if oe is e or not oe.alive or isinstance(oe, Boss): continue
-                        if math.hypot(oe.x-e.x, oe.y-e.y) < gfr:
-                            dd=math.hypot(e.x-oe.x,e.y-oe.y)
-                            if dd>0: oe.x+=(e.x-oe.x)/dd*12; oe.y+=(e.y-oe.y)/dd*12
-                            _gf_affected += 1
-                    e.freeze_timer = max(getattr(e, 'freeze_timer', 0), 60)
-                if getattr(b, 'disintegrate', 0) > 0 and not isinstance(e, Boss):
-                    e.disintegrate_timer = max(getattr(e, 'disintegrate_timer', 0), {1:180,2:240,3:300}.get(b.disintegrate,180))
-                    e.disintegrate_dps = max(getattr(e, 'disintegrate_dps', 0), {1:0.02,2:0.03,3:0.05}.get(b.disintegrate,0.02))
                 if getattr(b, 'chain', 0) > 0:
                     chain_range = {1:120, 2:150, 3:180}.get(b.chain, 120)
                     ctl = [ce for ce in self.enemies if ce is not e and ce.alive and not isinstance(ce, Boss) and math.hypot(ce.x-e.x, ce.y-e.y) < chain_range]
@@ -3284,16 +3824,6 @@ class Game:
                         self.ps.emit((e.x+ct.x)//2, (e.y+ct.y)//2, 6, (180,255,255))
                         if len(self.floating) < Game.MAX_FLOATING:
                             self.floating.append(FloatingText(ct.x, ct.y-10, f'-{max(1, b.damage//2)}', (100,200,255), 12))
-                if self.upgrade_counts.get('c3_link', 0) > 0 and getattr(b, 'mark', 0) == 0:
-                    llv = self.upgrade_counts['c3_link']
-                    ldu = {1:240,2:300,3:360}.get(llv,240)
-                    cands = [oe for oe in self.enemies if oe.alive and not isinstance(oe, Boss)]
-                    cands.sort(key=lambda c: math.hypot(c.x-e.x, c.y-e.y))
-                    if len(cands) >= 2:
-                        a, b_ = cands[0], cands[1]
-                        a.link_partner_id = id(b_); b_.link_partner_id = id(a)
-                        a.link_timer = max(getattr(a,'link_timer',0), ldu); b_.link_timer = max(getattr(b_,'link_timer',0), ldu)
-                        a._link_level = llv; b_._link_level = llv; a._link_ref = cands; b_._link_ref = cands
                 # Storm mutation: crit + stun
                 if getattr(b, '_crit_chance', 0) > 0:
                     if random.random() < b._crit_chance:
@@ -3391,9 +3921,32 @@ class Game:
                     if getattr(self.player, '_devour_evo', False) and not e.alive:
                         lv = self.player.active_skills.get('a_devour_evo', 1)
                         self.player.atk += lv
+                if not e.alive and getattr(self.player, '_combo_abyss_timer', 0) > 0:
+                    self.player.hp = self.player.max_hp
                 if not e.alive:
                     self.combo+=1;self.combo_timer=120
                     if self.combo>self.max_combo: self.max_combo=self.combo
+                    # Color-coded death explosion
+                    _death_c = getattr(e, 'color', NEON_RED)
+                    self.ps.emit(e.x, e.y, 12, [_death_c, (255,255,255), (min(255,_death_c[0]+80),min(255,_death_c[1]+80),min(255,_death_c[2]+80))], speed_range=(1,6), life_range=(10,25), size=3)
+                    # Combo milestones
+                    if self.combo == 10:
+                        self.floating.append(FloatingText(e.x,e.y-30,'x10 COMBO!',NEON_YELLOW,22,60))
+                        self.sound.play('hit')
+                    elif self.combo == 25:
+                        self.floating.append(FloatingText(e.x,e.y-30,'x25 FRENZY!',NEON_ORANGE,26,80))
+                        self.trigger_shake(3,8)
+                    elif self.combo == 50:
+                        self.floating.append(FloatingText(e.x,e.y-30,'x50 INSANE!',(255,50,0),30,100))
+                        self.trigger_shake(5,12)
+                        self.sound.play('super_kill')
+                    elif self.combo == 100:
+                        self.floating.append(FloatingText(e.x,e.y-30,'x100 LEGENDARY!',(255,0,0),36,120))
+                        self.trigger_shake(8,18)
+                        self.trigger_flash((255,255,0),10)
+                        self.sound.play('super_boom')
+                        for r in range(20,200,20):
+                            self.shockwaves.append(Shockwave(e.x,e.y,r,(255,200,0),4,0))
                     if len(self.floating) < Game.MAX_FLOATING:
                         self.floating.append(FloatingText(e.x,e.y-15,'+1',NEON_GREEN))
                     # ===== Explosion effect on enemy death =====
@@ -3428,6 +3981,31 @@ class Game:
                             if len(self.enemies) < Game.MAX_ENEMIES:
                                 ne=Enemy('basic',e.x+random.randint(-25,25),e.y,self.wave)
                                 ne.hp=1;ne.max_hp=1;self.enemies.append(ne)
+                    # Exploder: explosion on death
+                    if e.etype == 'exploder':
+                        for other in self.enemies:
+                            if other.alive and other is not e and math.hypot(other.x-e.x,other.y-e.y) < 100:
+                                other.take_damage(8)
+                        if len(self.shockwaves) < Game.MAX_SHOCKWAVES:
+                            self.shockwaves.append(Shockwave(e.x, e.y, 100, (255,100,0), 5, 5))
+                        self.ps.emit(e.x, e.y, 30, (255,100,0))
+                        self.trigger_shake(6, 12)
+                    # Summoner: spawn grunts on death
+                    if e.etype == 'summoner':
+                        for _ in range(4):
+                            if len(self.enemies) < Game.MAX_ENEMIES:
+                                ne=Enemy('grunt',e.x+random.randint(-30,30),e.y+random.randint(-20,20),self.wave)
+                                ne.hp=2;ne.max_hp=2;ne.contact_dmg=1;self.enemies.append(ne)
+                        self.ps.emit(e.x, e.y, 15, (200,100,255))
+                    # Phase: flash explosion on death
+                    if e.etype == 'phase':
+                        self.screen_flash_color = (0,255,255); self.screen_flash_timer = 10
+                        self.shockwaves.append(Shockwave(e.x, e.y, 60, (0,255,255), 4, 0))
+                    # Juggernaut: big explosion on death
+                    if e.etype == 'juggernaut':
+                        self.shockwaves.append(Shockwave(e.x, e.y, 120, (100,100,120), 5, 5))
+                        self.ps.emit(e.x, e.y, 30, (150,150,180))
+                        self.trigger_shake(8, 15)
                 # Pierce handling
                 if b.pierce:
                     # Pierce split (level 2+): spawn 2 bullets on each pierce
@@ -3471,17 +4049,26 @@ class Game:
                             self.pb.append(nb)
         # Shockwaves vs enemies
         for sw in self.shockwaves:
+            if not hasattr(sw, 'hit_blocks'): sw.hit_blocks = {}
             for e in self.enemies:
                 if not e.alive: continue
-                if isinstance(e, Boss): continue
-                if id(e) in sw.hit_enemies: continue
-                if sw.hit_test(e.x,e.y,e.w,e.h):
-                    dmg=max(1,sw.damage);e.take_damage(dmg)
+                if not isinstance(sw, VoidShockwave) and isinstance(e, Boss): continue
+                hit_now = sw.hit_test(e.x,e.y,e.w,e.h)
+                if not hit_now: continue
+                if isinstance(sw, VoidShockwave):
+                    block = int(sw.radius // 50)
+                    if sw.hit_blocks.get(id(e)) == block: continue
+                    sw.hit_blocks[id(e)] = block
+                else:
+                    if id(e) in sw.hit_enemies: continue
                     sw.hit_enemies.add(id(e))
-                    if not e.alive:
-                        self.ps.emit(e.x,e.y,12,[e.color,NEON_ORANGE,WHITE])
-                        if len(self.floating)<Game.MAX_FLOATING:
-                            self.floating.append(FloatingText(e.x,e.y-15,'+1',NEON_GREEN))
+                dmg = sw.damage_at(e.x, e.y) if hasattr(sw, 'damage_at') else max(1, sw.damage)
+                if dmg > 0:
+                    e.take_damage(dmg)
+                if not e.alive:
+                    self.ps.emit(e.x,e.y,12,[e.color,NEON_ORANGE,WHITE])
+                    if len(self.floating)<Game.MAX_FLOATING:
+                        self.floating.append(FloatingText(e.x,e.y-15,'+1',NEON_GREEN))
         # Player bullets vs enemy bullets
         for b in list(self.pb):
             if not b.alive: continue
@@ -3537,6 +4124,7 @@ class Game:
                 stun_dur = stun_durations.get(e.etype, 6)
                 e.stun_timer = max(e.stun_timer, stun_dur)
     def _gen_upgrades(self):
+        if not self.player: return
         # duel mode: use duel_rounds as effective wave so ultimates unlock
         _eff_wave = (self.duel_rounds * 15) if self.duel_mode else self.wave
         # Categorize available upgrades
@@ -3550,29 +4138,24 @@ class Game:
             max_lv = u.get('max', 999)
             if cnt >= max_lv: continue
             if cat == 'basic':
-                chapter = 1 if _eff_wave <= 50 else (2 if _eff_wave <= 100 else 3)
-                if uid in ('damage_reduce','resist_expand') and chapter < 2: continue
+                chapter = 1
+                if uid == 'damage_reduce':
+                    if getattr(self.player, 'base_damage_reduce_pct', 0) >= 0.99: continue
                 basic_pool.append((uid, u))
             elif cat == 'passive':
                 if cnt == 0: passive_pool.append((uid, u))  # First time: always available
                 elif cnt < max_lv and random.random() < 0.50: passive_pool.append((uid, u))  # Upgraded but not maxed: 50% chance
             elif cat == 'active':
-                chapter = 1 if _eff_wave <= 50 else (2 if _eff_wave <= 100 else 3)
-                ch2_skills = {'a_railgun','a_plasma_turret','a_quantum_shield','a_emp_pulse','a_tactical_drones','a_energy_overload','a_time_fold','a_magnetic_storm','a_antimatter_bomb','a_holo_decoy'}
-                ch3_skills = {'a_toxic_spit','a_bio_missile','a_spine_burst','a_parasite_spore','a_devour_evo','a_corrode_zone','a_toxic_bomb','a_bio_armor','a_hive_spawn','a_alien_split'}
-                if uid in ch2_skills and chapter < 2: continue
-                if uid in ch3_skills and chapter < 3: continue
+                chapter = 1
+                pass  # All skills available in chapter 1
                 active_pool.append((uid, u))
             elif cat == 'ultimate':
-                chapter = 1 if _eff_wave <= 50 else (2 if _eff_wave <= 100 else 3)
-                ch2_ult = {'u_orbital_laser','u_orbital_bomb','u_cyber_storm','u_quantum_annihil','u_overclock_barrage','u_plasma_array','u_time_freeze','u_emp_annihil','u_shield_matrix','u_fusion_strike'}
-                ch3_ult = {'u_hive_summon','u_abyss_devour','u_bloodvine_frenzy','u_spore_storm','u_corrode_rain','u_gene_surge','u_swarm_tide','u_toxin_nova','u_evo_fury','u_doomsday_bio'}
-                if uid in ch2_ult and chapter < 2: continue
-                if uid in ch3_ult and chapter < 3: continue
+                chapter = 1
+                pass  # All ultimates available in chapter 1
                 active_pool.append((uid, u))
             elif cat == 'mutation':
                 _is_boss = (_eff_wave in BOSS_CONFIGS)
-                _chapter = 1 if _eff_wave <= 50 else (2 if _eff_wave <= 100 else 3)
+                _chapter = 1
                 _ch_bonus = 0
                 if _chapter >= 2: _ch_bonus += 0.05  # 第二章+5%
                 if _chapter >= 3: _ch_bonus += 0.03  # 第三章+3%
@@ -3586,26 +4169,20 @@ class Game:
                     _base = 0.03 + _ch_bonus
                     if random.random() < _base: mutation_pool.append((uid, u))
             elif cat == 'super_mutation':
-                if self.player.super_mut == 0:  # 还没有超质变
-                    _is_boss = (_eff_wave in BOSS_CONFIGS)
-                    _ch = 1 if _eff_wave <= 50 else (2 if _eff_wave <= 100 else 3)
-                    _sm_bonus = (_ch - 1) * 0.005  # 每张+0.5%
-                    _chance = (1.0 if _is_boss else 0.5) + _sm_bonus
-                    if random.random() < _chance:
-                        mutation_pool.append((uid, u))
-            elif cat == 'chapter_skill':
-                chapter = 1 if _eff_wave <= 50 else (2 if _eff_wave <= 100 else 3)
-                if uid.startswith('c1_') or uid in ('u_chain_storm',): ch_req = 1
-                elif uid.startswith('c2_') or uid in ('u_rift_overload','u_quantum_echo','u_phase_cannon','u_gravity_crush','u_plasma_wave','u_quantum_split','u_time_accel','u_emp_field','u_drone_swarm','u_laser_grid','u_shock_pulse','u_phase_shift','u_fusion_core'): ch_req = 2
-                elif uid in ('u_plague_nexus','u_hive_mind','u_time_rot','u_acid_rain','u_spore_burst','u_tentacle_grasp','u_bio_shield','u_venom_cloud','u_parasite_bomb','u_mutagen_wave','u_root_trap','u_flesh_golem','u_organism_nova'): ch_req = 3
-                else: ch_req = 3
-                if chapter < ch_req: continue
-                active_pool.append((uid, u))
+                # Allow multiple super mutations
+                _is_boss = (_eff_wave in BOSS_CONFIGS)
+                _ch = 1
+                _sm_bonus = (_ch - 1) * 0.005
+                _chance = (0.05 if _is_boss else 0.005) + _sm_bonus
+                if random.random() < _chance:
+                    mutation_pool.append((uid, u))
+                    chapter = 1
+                    ch_req = 1
+                    active_pool.append((uid, u))
         # 质变独立判定，不受其他词条概率影响
         mutation_option = mutation_pool[0][1] if mutation_pool else None
         _dbg_boss = 'BOSS' if (_eff_wave in BOSS_CONFIGS) else '普通'
         _dbg_m1 = f'pool有{len(mutation_pool)}个' if mutation_pool else '未命中'
-        print(f'[质变调试] 第{self.wave}波({_dbg_boss}) mutation={self.player.mutation} 判定:{_dbg_m1} 最终选项数:{len(self.ucc) + (1 if mutation_option else 0)}')
 
         pool = []
         for _ in range(20):  # Generate more to ensure 3 unique
@@ -3659,7 +4236,7 @@ class Game:
         if cat=='basic':
             if '移动速度' in uname: self.player.speed+=0.5
             elif '攻击速度' in uname or '攻速' in uname: self.player.atk_speed+=1
-            elif '攻击力' in uname: self.player.atk += max(1, round(self.player.atk * 0.5))
+            elif '攻击力' in uname: self.player.atk += min(10, max(1, round(self.player.atk * 0.5)))
             elif '复活' in uname: self.player.revive_up+=1
             elif '玩家血量' in uname: self.player.max_hp+=1;self.player.hp+=1
             elif '玩家回血速' in uname: self.player.regen_speed+=1
@@ -3670,8 +4247,12 @@ class Game:
                     self.base_obj.max_hp+=5;self.base_obj.hp=min(self.base_obj.max_hp,self.base_obj.hp+5)
             elif '基地回血速' in uname:
                 if self.base_obj: self.base_obj.regen_speed+=1
-            elif '科技护甲' in uname: self.player.damage_reduce_pct=min(0.8, self.player.damage_reduce_pct+0.10)
-            elif '护盾涂层' in uname: self.player.damage_reduce_pct=min(0.8, self.player.damage_reduce_pct+0.05)
+            elif '基地护甲' in uname or '科技护甲' in uname:
+                if self.base_obj:
+                    cur = self.base_obj.damage_reduce_pct
+                    if cur < 0.01: self.base_obj.damage_reduce_pct = 0.20  # First upgrade: 20%
+                    else: self.base_obj.damage_reduce_pct = min(0.99, cur + 0.05)
+            # resist_expand removed
             elif '基地回血量' in uname:
                 if self.base_obj: self.base_obj.regen_amount+=1
         elif cat=='passive':
@@ -3697,13 +4278,10 @@ class Game:
                     if uid_key not in self.player.active_cds: self.player.active_cds[uid_key] = 0
         elif cat=='chapter_skill':
             if uid_key:
-                # Passive chapter skills (c1_, c2_, c3_) - apply passive effects
+                # Passive chapter skills (c1_ only)
                 if uid_key == 'c1_chain': pass  # applied via bullet attr
                 elif uid_key == 'c1_armor_break': pass  # applied via bullet attr
                 elif uid_key == 'c1_mark': pass  # applied via bullet attr
-                elif uid_key == 'c2_gravity_field': pass  # applied via bullet attr
-                elif uid_key == 'c2_disintegrate': pass  # applied via bullet attr
-                elif uid_key == 'c3_link': pass  # applied via collision
                 # Ultimate chapter skills (u_) - add to active_skills for HUD + activation
                 elif uid_key.startswith('u_'):
                     cur_lv = self.player.active_skills.get(uid_key, 0)
@@ -3726,7 +4304,7 @@ class Game:
                     self.player._mut1_infinite_pierce = True
                 elif ft == 2:  # Heavy: 被攻击50%反弹子弹
                     self.player._mut1_reflect = 0.5
-                    self.player.damage_reduce_pct = min(0.8, self.player.damage_reduce_pct + 0.10)
+                    self.player.damage_reduce_pct = min(0.99, self.player.damage_reduce_pct + 0.10)
                 elif ft == 3:  # Frost: 子弹移动留下冰霜轨迹
                     self.player._mut1_ice_trail = True
                     self.player.freeze = min(3, self.player.freeze + 1)
@@ -3755,7 +4333,7 @@ class Game:
                     self.player.pierce = min(4, self.player.pierce + 1)
                     self.player.atk += 1
                 elif ft == 2:  # Heavy: damage reduce +10% atk+1
-                    self.player.damage_reduce_pct = min(0.8, self.player.damage_reduce_pct + 0.1)
+                    self.player.damage_reduce_pct = min(0.99, self.player.damage_reduce_pct + 0.1)
                     self.player.atk += 1
                 elif ft == 3:  # Frost: freeze+1 atk+1
                     self.player.freeze = min(3, self.player.freeze + 1)
@@ -3796,7 +4374,7 @@ class Game:
                     self.player.atk += 3
                     self.player.speed += 1.0
                 elif ft == 2:  # Heavy: 超级能量护盾 - 30秒 攻击x3
-                    self.player.damage_reduce_pct = min(0.8, self.player.damage_reduce_pct + 0.2)
+                    self.player.damage_reduce_pct = min(0.99, self.player.damage_reduce_pct + 0.2)
                     self.player.regen_speed += 5
                     self.player.regen_amount += 4
                     self.player.atk += 3
@@ -3841,11 +4419,14 @@ class Game:
                 self.player.speed += 2.0
                 self.player.regen_speed += 5
                 self.player.regen_amount += 5
-                self.player.damage_reduce_pct = min(0.8, self.player.damage_reduce_pct + 0.15)
+                self.player.damage_reduce_pct = min(0.99, self.player.damage_reduce_pct + 0.15)
         elif cat == 'super_mutation':
-            self.player.super_mut = {'super_mut_firerate': 1, 'super_mut_barrage': 2,
-                                      'super_mut_damage': 3, 'super_mut_explosion': 4,
-                                      'super_mut_defense': 5}.get(uid_key, 0)
+            _sm_id = {'super_mut_firerate': 1, 'super_mut_barrage': 2,
+                                       'super_mut_damage': 3, 'super_mut_explosion': 4,
+                                       'super_mut_defense': 5}.get(uid_key, 0)
+            if not hasattr(self.player, '_super_muts'): self.player._super_muts = []
+            self.player._super_muts.append(_sm_id)
+            self.player.super_mut = self.player._super_muts[-1]  # latest for display
             _px, _py = self.player.x, self.player.y
             # === Epic acquisition effects for ALL super mutations ===
             self.sound.play('super_acq')
@@ -3911,16 +4492,65 @@ class Game:
                     self.ps.emit(self.base_obj.x, self.base_obj.y, 30, [(100,200,255),(150,220,255)], speed_range=(1,4), life_range=(20,40), size=3)
             self.player.active_skills['super_mut'] = 1
         self.sound.play('upgrade')
-        self.trigger_flash((0,255,100), 8)
+        if cat in ('active', 'chapter_skill', 'super_mutation'):
+            self.sound.play('super_acq')
+        self.trigger_flash((0,255,100), 10)
+        self.ps.emit(self.player.x, self.player.y, 25, [(0,255,100),(100,255,150),(200,255,200),(255,255,255)], speed_range=(1,5), life_range=(15,30), size=3)
         # In duel mode, record this upgrade so it persists across rounds
         if self.duel_mode:
             _save_player_upgrade(self.player, self._player_upgrades, uname, uid_key, cat)
         self.ucc=[];self.ucs=0
+        # Check for skill merge after upgrade
+        if uid_key: self._try_merge(uid_key)
         if self.duel_mode:
             self._start_duel()
         else:
             self.state=Game.SPA
             self.wave+=1;self._spawn_wave()
+    def _try_merge(self, just_upgraded):
+        """Check if just_upgraded skill can merge with another owned Lv2+ skill"""
+        if not self.player: return
+        owned = self.player.active_skills
+        for combo_id, (sk_a, sk_b, name, desc, color) in SKILL_COMBOS.items():
+            # Check if just_upgraded is one of the pair
+            if just_upgraded not in (sk_a, sk_b): continue
+            partner = sk_b if just_upgraded == sk_a else sk_a
+            # Both must be Lv2+ and owned
+            if owned.get(sk_a, 0) < 2 or owned.get(partner, 0) < 2: continue
+            # Neither can already be a merged result
+            if sk_a.startswith("combo_") or sk_b.startswith("combo_"): continue
+            # Merge: remove both originals, add merged skill
+            for s in (sk_a, sk_b):
+                if s in owned: del owned[s]
+                if s in self.player.active_cds: del self.player.active_cds[s]
+            owned[combo_id] = 1
+            self.player.active_cds[combo_id] = 0
+            # Store merge info for activation
+            self.player._combo_skills = getattr(self.player, "_combo_skills", {})
+            self.player._combo_skills[combo_id] = (sk_a, sk_b)
+            # Epic merge announcement
+            px, py = self.player.x, self.player.y
+            self.screen_flash_color = color; self.screen_flash_timer = 50
+            self.trigger_shake(25, 60)
+            for r in range(20, 700, 20):
+                self.shockwaves.append(Shockwave(px, py, r, color, 6, 0))
+            self.floating.append(FloatingText(px, py - 100, name, color, 44, 200))
+            self.floating.append(FloatingText(px, py - 55, desc, (220, 220, 220), 16, 160))
+            self.floating.append(FloatingText(px, py - 30, "MERGED!", (255, 255, 255), 28, 120))
+            self.ps.emit(px, py, 100, [color, (255,255,255), (min(255,color[0]+100),min(255,color[1]+100),min(255,color[2]+100))],
+                         speed_range=(2, 10), life_range=(40, 80), size=5)
+            # Play appropriate sound
+            if "storm" in combo_id or "rage" in combo_id or "apocalypse" in combo_id:
+                self.sound.play("storm_s")
+            elif "barrier" in combo_id or "shield" in combo_id:
+                self.sound.play("shield")
+            elif "bomb" in combo_id or "fusion" in combo_id or "meteor" in combo_id:
+                self.sound.play("bomb_s")
+            else:
+                self.sound.play("super_acq")
+            print(f"[MERGE] {sk_a} + {sk_b} -> {combo_id} ({name})")
+            break  # Only one merge per upgrade
+
     def _click_active(self,pos):
         if not self.player or not self.player.alive: return
         mx,my=pos;skills=[k for k,v in self.player.active_skills.items() if v>0 and k!='mutation']
@@ -3931,6 +4561,95 @@ class Game:
             bx=sx+i*(bw+gap)
             if bx<=mx<=bx+bw and sy<=my<=sy+bw: self._activate(sk);break
         # Restore enemies list after skill activation
+    def _activate_combo(self, combo_id):
+        """Activate a merged super skill"""
+        info = SKILL_COMBOS.get(combo_id)
+        if not info: return
+        sk_a, sk_b, name, desc, color = info
+        atk = self.player.atk
+        cx, cy = WIDTH // 2, HEIGHT // 2
+        px, py = self.player.x, self.player.y
+        # Set cooldown (average of both originals" cooldowns)
+        cd_map = {"a_freeze_zone":1500, "a_beam":900, "a_bomb":1800, "a_meteor":1800,
+                  "a_tornado":1200, "a_holy_baptism":1800, "a_void_storm":1800,
+                  "u_time_freeze":3600, "u_black_hole":3600, "u_orbital_laser":3600,
+                  "u_fusion_strike":5400, "u_overclock_barrage":3600, "u_plasma_array":3600,
+                  "u_emp_annihil":3600, "u_chain_storm":3600, "u_shield_matrix":5400,
+                  "u_energy_absorb":1800, "u_abyss_devour":3600, "u_gene_surge":3600,
+                  "u_spore_storm":3600, "u_toxin_nova":3600, "u_star_fall":3000, "u_sword_aura":2400}
+        cd_a = cd_map.get(sk_a, 1800)
+        cd_b = cd_map.get(sk_b, 1800)
+        self.player.active_cds[combo_id] = max(600, (cd_a + cd_b) // 3)
+
+        # ===== Epic activation effects =====
+        self.screen_flash_color = color; self.screen_flash_timer = 50
+        self.trigger_shake(25, 60)
+        # Triple shockwave rings
+        for r in range(20, 700, 20):
+            self.shockwaves.append(Shockwave(cx, cy, r, color, 6, 0))
+        for r in range(10, 500, 30):
+            self.shockwaves.append(Shockwave(cx, cy, r, (255,255,255), 3, 0))
+        # Combo name + description
+        self.floating.append(FloatingText(cx, cy - 130, "COMBO!", (255,255,255), 36, 120))
+        self.floating.append(FloatingText(cx, cy - 90, name, color, 48, 200))
+        self.floating.append(FloatingText(cx, cy - 40, desc, (200, 200, 200), 16, 160))
+        # Massive particle burst with color variation
+        self.ps.emit(cx, cy, 120, [color, (255,255,255),
+                     (min(255,color[0]+80),min(255,color[1]+80),min(255,color[2]+80)),
+                     (max(0,color[0]-50),max(0,color[1]-50),max(0,color[2]-50))],
+                     speed_range=(1, 12), life_range=(30, 90), size=5)
+
+        # ========== combo_star_sword ==========
+        if combo_id == "combo_star_sword":
+            self.player._combo_starsword_timer = 480
+            self.player._combo_starsword_tick = 0
+            self.sound.play("storm_s")
+            self.sound.play("slash_s")
+            self.ps.emit(cx, cy, 80, [(255,220,100),(255,180,50),(255,255,200),(255,255,255)], speed_range=(3,10), life_range=(30,70), size=5)
+
+        # ========== combo_ice_laser ==========
+        elif combo_id == "combo_ice_laser":
+            self.player._combo_icelaser_timer = 300
+            self.player._combo_icelaser_tick = 0
+            for e in self.enemies:
+                if e.alive:
+                    e.freeze_timer = max(getattr(e, "freeze_timer", 0), 300)
+                    e.stun_timer = max(getattr(e, "stun_timer", 0), 300)
+                    e.take_damage(atk * 3)
+            self.sound.play("freeze_s")
+            self.sound.play("laser")
+            self.ps.emit(cx, cy, 80, [(100,200,255),(150,230,255),(200,240,255),(255,255,255)], speed_range=(2,8), life_range=(30,70), size=5)
+
+        # ========== combo_meteor_bomb ==========
+        elif combo_id == "combo_meteor_bomb":
+            for e in self.enemies:
+                if e.alive: e.take_damage(atk * 8)
+            for eb in list(self.eb): self.bullet_pool.release(eb)
+            self.eb.clear()
+            for i in range(20):
+                sx = random.randint(40, WIDTH - 40)
+                sy = random.randint(40, HEIGHT - 40)
+                self.shockwaves.append(Shockwave(sx, sy, 100, (255, 100, 0), 4, atk * 2))
+                self.ps.emit(sx, sy, 15, [(255,100,0),(255,50,0),(255,200,0)], speed_range=(2,6), life_range=(15,30), size=4)
+            self.sound.play("bomb_s")
+            self.sound.play("super_boom")
+            self.trigger_shake(18, 45)
+            self.ps.emit(cx, cy, 100, [(255,100,0),(255,50,0),(255,200,0),(200,80,0)], speed_range=(2,10), life_range=(30,60), size=5)
+
+        # ========== combo_holy_tornado ==========
+        elif combo_id == "combo_holy_tornado":
+            self.player._combo_holytornado_timer = 480
+            self.player._combo_holytornado_tick = 0
+            # Immediate: damage + knockback + heal
+            for e in self.enemies:
+                if e.alive:
+                    e.take_damage(atk * 4)
+                    e.y -= 100
+            self.player.hp = min(self.player.max_hp, self.player.hp + 10)
+            self.sound.play("storm_s")
+            self.sound.play("heal_s")
+            self.ps.emit(cx, cy, 80, [(255,255,200),(255,255,100),(200,200,150),(255,255,255)], speed_range=(2,8), life_range=(30,70), size=5)
+
     def _ch_lock(self, sk, req_ch):
         _w_ch = 1 if self.wave <= 50 else (2 if self.wave <= 100 else 3)
         if _w_ch != req_ch:
@@ -3940,13 +4659,17 @@ class Game:
         return True
     def _activate(self,sk):
         if self.player.active_cds.get(sk,0)>0: return
+        # --- Merged skill handling ---
+        if sk.startswith('combo_'):
+            self._activate_combo(sk)
+            return
         # In duel mode, temporarily add AI to enemies for skill targeting
         _saved_enemies = None
         if self.duel_mode and self.duel_ai and self.duel_ai.alive:
             _saved_enemies = self.enemies
             self.enemies = [self.duel_ai]
         cd_map={'a_shield':1200,'a_bomb':1800,'a_slow':1500,
-                'a_beam':900,'a_dash':480,'a_magnet':1200,
+                'a_beam':900,'a_dash':480,
                 'a_drone':1200,'a_heal':720,
                 'a_freeze_zone':1500,'a_meteor':1800,'a_tornado':1200,
                 'a_holy_baptism':1800,'a_shadow_drain':900,'a_mech_storm':1800,
@@ -3963,8 +4686,7 @@ class Game:
                 'u_corrode_rain':3600,'u_gene_surge':3600,'u_swarm_tide':3600,'u_toxin_nova':3600,
                 'u_evo_fury':5400,'u_doomsday_bio':5400,
                 'u_chain_storm':3600,
-                'u_rift_overload':3600,'u_quantum_echo':3600,'u_phase_cannon':3600,'u_gravity_crush':3600,'u_plasma_wave':3600,'u_quantum_split':3600,'u_time_accel':3600,'u_emp_field':3600,'u_drone_swarm':3600,'u_laser_grid':3600,'u_shock_pulse':3600,'u_phase_shift':3600,'u_fusion_core':5400,
-                'u_plague_nexus':3600,'u_hive_mind':3600,'u_time_rot':3600}
+                'a_void_storm':1800,}
         # 弹幕风暴冷却: Lv1=20s, Lv2=15s, Lv3=10s
         if sk == 'a_barrage':
             lv = self.player.active_skills.get(sk, 1)
@@ -3977,10 +4699,10 @@ class Game:
             self.player.active_cds[sk] = cd
         else:
             self.player.active_cds[sk]=cd_map.get(sk,900)
-        # 龙卷风冷却: Lv1=20s, Lv2=20s, Lv3=15s
+        # 龙卷风冷却: Lv1=20s, Lv2=20s, Lv3=10s
         if sk == 'a_tornado':
             lv = self.player.active_skills.get(sk, 1)
-            cd = 900 if lv >= 3 else 1200  # Lv1-2:20s, Lv3:15s
+            cd = 600 if lv >= 3 else 1200  # Lv1-2:20s, Lv3:10s
             self.player.active_cds[sk] = cd
         if sk=='a_shield':
             lv = self.player.active_skills.get(sk, 1)
@@ -4071,19 +4793,7 @@ class Game:
             self.player.dash_orig_speed = _orig_spd
             self.player.invincible = duration
             self.player._dash_hit_set = set()
-        elif sk=='a_magnet':
-            self.player.magnet_timer = 300  # 5 seconds
-            # Freeze all enemies and move them to center
-            for e in self.enemies:
-                if e.alive:
-                    if isinstance(e, Boss): continue
-                    e.frozen = 300  # Freeze for 5 seconds
-                    e.target_x = WIDTH // 2
-                    e.target_y = HEIGHT // 2
-            for b in self.eb:
-                if b.alive:
-                    dx=self.player.x-b.x;dy=self.player.y-b.y;l=math.hypot(dx,dy)
-                    if l>0: b.vx+=dx/l*2;b.vy+=dy/l*2
+        # magnet removed
         elif sk=='a_drone':
             lv = self.player.active_skills.get(sk, 1)
             drone_count = 2 + (lv - 1)  # Lv1:2, Lv2:3, Lv3:4
@@ -4118,7 +4828,10 @@ class Game:
                     if e.alive and not isinstance(e, Boss):
                         e.take_damage(self.player.atk)
             for e in self.enemies:
-                if e.alive: e.freeze_timer=max(getattr(e,'freeze_timer',0),freeze_dur)
+                if e.alive:
+                    e.freeze_timer=max(getattr(e,'freeze_timer',0),freeze_dur)
+                    # Ice freeze zone adds 10-second stun
+                    e.stun_timer = max(getattr(e, 'stun_timer', 0), 600)
             self.ps.emit(self.player.x,self.player.y,30,(100,200,255),speed_range=(2,6),life_range=(30,60))
             self.floating.append(FloatingText(self.player.x,self.player.y-30,'冰冻领域',(100,200,255),24,60))
         # ---- meteor: story mode from base upward, duel mode from player radial ----
@@ -4140,39 +4853,39 @@ class Game:
                     b.pierce = True; b.pierce_count = 1; b.meteor = True
                     self.pb.append(b)
             else:
-                ox = self.base_obj.x if self.base_obj else WIDTH // 2
-                oy = (self.base_obj.y - 10) if self.base_obj else (HEIGHT - 40)
                 for i in range(count):
-                    ang = random.uniform(-1.2, -1.9)
-                    spd = random.uniform(4, 7)
-                    vx = math.cos(ang) * spd; vy = math.sin(ang) * spd
-                    b = Bullet(ox + random.randint(-40, 40), oy, vx, vy, NEON_RED, 20, meteor_dmg, True)
+                    x = random.randint(0, WIDTH)
+                    b = Bullet(x, HEIGHT, 0, -random.uniform(4, 7), NEON_RED, 20, meteor_dmg, True)
                     b.pierce = True; b.pierce_count = 1; b.meteor = True
                     self.pb.append(b)
-            self.sound.play('explosion')
         # ---- 龙卷风: Lv1 every 20px CD20s, Lv2 every 15px CD20s, Lv3 every 15px CD15s ----
-        # ---- tornado: story mode from base upward, duel mode from player ----
+        # ---- tornado: story mode wall from bottom, duel mode from player ----
         elif sk=='a_tornado':
             lv = self.player.active_skills.get(sk, 1)
             tornado_kb = {1:10, 2:25, 3:50}.get(lv, 10)
-            tornado_count = {1:5, 2:7, 3:10}.get(lv, 5)
+            tornado_dmg = self.player.atk + 50
             if getattr(self.player, '_mut4_ultimate', False):
-                tornado_count = 20; tornado_kb = 100
+                tornado_kb = 100; tornado_dmg = self.player.atk * 3
             elif getattr(self.player, '_mut3_ultimate', False):
-                tornado_count = 15; tornado_kb = 80
+                tornado_kb = 80; tornado_dmg = self.player.atk * 2
             if self.duel_mode:
+                tornado_count = {1:5, 2:7, 3:10}.get(lv, 5)
                 ox, oy = self.player.x, self.player.y
+                for i in range(tornado_count):
+                    ang = random.uniform(-0.5, 0.5)
+                    spd = random.uniform(5, 8)
+                    vx = math.sin(ang) * spd; vy = -math.cos(ang) * spd
+                    b = Bullet(ox + random.randint(-10,10), oy, vx, vy, NEON_GREEN, 9, 1, True)
+                    b.knockback = 1; b.knockback_px = tornado_kb
+                    b.pierce = True; b.pierce_count = 9999
+                    self.pb.append(b)
             else:
-                ox = self.base_obj.x if self.base_obj else WIDTH // 2
-                oy = (self.base_obj.y - 10) if self.base_obj else (HEIGHT - 40)
-            for i in range(tornado_count):
-                ang = random.uniform(-0.5, 0.5)
-                spd = random.uniform(5, 8)
-                vx = math.sin(ang) * spd; vy = -math.cos(ang) * spd
-                b = Bullet(ox + random.randint(-10,10), oy, vx, vy, NEON_GREEN, 9, 1, True)
-                b.knockback = 1; b.knockback_px = tornado_kb
-                b.pierce = True; b.pierce_count = 9999
-                self.pb.append(b)
+                spacing = 1 if lv >= 2 else 15
+                for x in range(0, WIDTH, spacing):
+                    b = Bullet(x, HEIGHT, 0, -8, NEON_GREEN, 9, tornado_dmg, True)
+                    b.knockback = 1; b.knockback_px = tornado_kb
+                    b.pierce = True; b.pierce_count = 9999
+                    self.pb.append(b)
         elif sk=='a_holy_baptism':
             lv = self.player.active_skills.get(sk, 1)
             repeat_count = lv * 3
@@ -4261,203 +4974,8 @@ class Game:
             self.player.clone_timer = clone_timer
             self.player.clone_count = clone_count
         # ---- 电磁轨道炮: 贯穿光束 ----
-        elif sk=='a_railgun':
-            lv = self.player.active_skills.get(sk, 1)
-            dmg = [20, 35, 50][min(lv-1,2)]
-            for e in self.enemies[:]:
-                if not e.alive: continue
-                if abs(e.x - self.player.x) < 35 and e.y < self.player.y:
-                    e.take_damage(dmg)
-                    if lv >= 3 and not isinstance(e, Boss): e.stun_timer = max(getattr(e,'stun_timer',0), 60)
-            self.ps.emit(self.player.x, self.player.y - 20, 18, (180,120,255))
-            self.sound.play('laser')
-            self.floating.append(FloatingText(self.player.x, self.player.y - 50, '电磁轨道炮', (180,120,255), 22, 60))
-        # ---- 等离子炮台 ----
-        elif sk=='a_plasma_turret':
-            lv = self.player.active_skills.get(sk, 1)
-            cnt = [1,2,3][min(lv-1,2)]
-            for i in range(cnt):
-                self.drones.append({
-                    'angle': i * (2 * math.pi / max(1,cnt)),
-                    'hp': 6, 'max_hp': 6,
-                    'radius': 70, 'shoot_cd': 0,
-                    'timer': 600, 'max_timer': 600,
-                    'x': 0, 'y': 0,
-                })
-            self.sound.play('drone_s')
-            self.floating.append(FloatingText(self.player.x, self.player.y - 50, '等离子炮台', (0,200,255), 22, 60))
-        # ---- 毒液喷射 ----
-        elif sk=='a_toxic_spit':
-            lv = self.player.active_skills.get(sk, 1)
-            dmg = [2,4,6][min(lv-1,2)]
-            dur = [180,240,300][min(lv-1,2)]
-            b = Bullet(self.player.x, self.player.y - 15, 0, -6, (0,220,80), 9, dmg, True)
-            b.poison = {'dps': dmg, 'duration': dur}
-            self.pb.append(b)
-            if lv >= 3:
-                for ang_deg in [-15,15]:
-                    ang = math.radians(ang_deg)
-                    b2 = Bullet(self.player.x, self.player.y - 15, math.sin(ang)*6, -math.cos(ang)*6, (0,220,80), 9, dmg, True)
-                    b2.poison = {'dps': dmg, 'duration': dur}
-                    self.pb.append(b2)
-        # ---- 生化导弹 ----
-        elif sk=='a_bio_missile':
-            lv = self.player.active_skills.get(sk, 1)
-            cnt = [2,3,4][min(lv-1,2)]
-            for i in range(cnt):
-                ang = math.radians(-30 + i * (60 / max(1, cnt-1)))
-                b = Bullet(self.player.x, self.player.y - 10, math.sin(ang)*4, -math.cos(ang)*4, (200,255,0), 8, 6, True)
-                b.homing = 3
-                b.explosive = True
-                self.pb.append(b)
-            self.sound.play('fire')
-            self.floating.append(FloatingText(self.player.x, self.player.y - 50, '生化导弹', (200,255,0), 22, 60))
         # ============ 第二章科技技能 ============
-        elif sk=='a_quantum_shield':
-            lv = self.player.active_skills.get(sk, 1)
-            dur = [180,300,480][min(lv-1,2)]
-            self.player.invincible = max(self.player.invincible, dur)
-            self.player._quantum_reflect = True
-            self.ps.emit(self.player.x,self.player.y,20,(100,200,255))
-            self.sound.play('shield')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'量子护盾',(100,200,255),22,60))
-        elif sk=='a_emp_pulse':
-            lv = self.player.active_skills.get(sk, 1)
-            dur = [120,180,300][min(lv-1,2)]
-            for e in self.enemies:
-                if e.alive: e.stun_timer = max(getattr(e,'stun_timer',0), dur)
-            for b in self.eb: self.bullet_pool.release(b)
-            self.eb.clear()
-            self.ps.emit(WIDTH//2,HEIGHT//2,40,(0,255,200))
-            self.sound.play('emp')
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-40,'EMP脉冲',(0,255,200),26,90))
-        elif sk=='a_tactical_drones':
-            lv = self.player.active_skills.get(sk, 1)
-            cnt = [3,5,8][min(lv-1,2)]
-            for i in range(cnt):
-                self.drones.append({'angle':i*(2*math.pi/cnt),'hp':4,'max_hp':4,'radius':60,'shoot_cd':0,'timer':600,'max_timer':600,'x':0,'y':0})
-            self.sound.play('drone_s')
-            self.floating.append(FloatingText(self.player.x,self.player.y-50,'战术无人机群',(180,200,255),22,60))
-        elif sk=='a_energy_overload':
-            lv = self.player.active_skills.get(sk, 1)
-            dur = [300,480,720][min(lv-1,2)]
-            self.player._energy_overload_timer = dur
-            self.player._energy_overload_mult = 3
-            self.ps.emit(self.player.x,self.player.y,25,(255,200,0))
-            self.sound.play('fire')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'能量过载',(255,200,0),22,60))
-        elif sk=='a_time_fold':
-            lv = self.player.active_skills.get(sk, 1)
-            dur = [180,300,480][min(lv-1,2)]
-            for b in self.eb:
-                if b.alive: b.vx *= 0.5; b.vy *= 0.5
-            self.player._time_fold_timer = dur
-            self.ps.emit(WIDTH//2,HEIGHT//2,30,(100,100,255))
-            self.sound.play('freeze_s')
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-40,'时空折叠',(100,100,255),26,90))
-        elif sk=='a_magnetic_storm':
-            lv = self.player.active_skills.get(sk, 1)
-            radius = [80,120,160][min(lv-1,2)]
-            for e in self.enemies:
-                if e.alive and not isinstance(e, Boss):
-                    dx=self.player.x-e.x; dy=self.player.y-e.y; d=math.hypot(dx,dy)
-                    if d < radius and d > 0: e.x += dx/d*30; e.y += dy/d*30
-            self.ps.emit(self.player.x,self.player.y,25,(200,100,255))
-            self.sound.play('storm_s')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'磁暴牵引',(200,100,255),22,60))
-        elif sk=='a_antimatter_bomb':
-            lv = self.player.active_skills.get(sk, 1)
-            dmg = [30,50,80][min(lv-1,2)]
-            for e in self.enemies:
-                if e.alive:
-                    if isinstance(e, Boss): e.take_damage(dmg)
-                    else: e.take_damage(dmg)
-            for b in self.eb: self.bullet_pool.release(b)
-            self.eb.clear()
-            self.ps.emit(WIDTH//2,HEIGHT//2,50,(255,0,255))
-            self.shockwaves.append(Shockwave(WIDTH//2,HEIGHT//2,300,(255,0,255),8,dmg))
-            self.sound.play('bomb_s')
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'反物质弹',(255,0,255),28,90))
-        elif sk=='a_holo_decoy':
-            lv = self.player.active_skills.get(sk, 1)
-            cnt = [1,2,3][min(lv-1,2)]
-            for i in range(cnt):
-                dx = random.randint(-80,80); dy = random.randint(-40,40)
-                self.drones.append({'angle':0,'hp':8,'max_hp':8,'radius':0,'shoot_cd':999,'timer':600,'max_timer':600,'x':self.player.x+dx,'y':self.player.y+dy,'decoy':True})
-            self.sound.play('drone_s')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'全息诱饵',(100,255,255),22,60))
         # ============ 第三章生物技能 ============
-        elif sk=='a_spine_burst':
-            lv = self.player.active_skills.get(sk, 1)
-            dmg = [20,35,50][min(lv-1,2)]
-            for ang_deg in range(0,360,20):
-                ang = math.radians(ang_deg)
-                b = Bullet(self.player.x,self.player.y,math.cos(ang)*6,math.sin(ang)*6,(180,0,0),7,dmg,True)
-                self.pb.append(b)
-            self.ps.emit(self.player.x,self.player.y,20,(180,0,0))
-            self.sound.play('explosion')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'脊刺爆发',(180,0,0),22,60))
-        elif sk=='a_parasite_spore':
-            lv = self.player.active_skills.get(sk, 1)
-            for i in range(6):
-                ang = math.radians(i*60)
-                b = Bullet(self.player.x,self.player.y,math.cos(ang)*5,math.sin(ang)*5,(0,200,0),6,3,True)
-                b.poison = {'dps':2,'duration':180}
-                self.pb.append(b)
-            self.sound.play('poison')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'寄生孢子',(0,200,0),22,60))
-        elif sk=='a_devour_evo':
-            self.player._devour_evo = True
-            self.sound.play('evo')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'吞噬进化激活',(255,100,0),22,60))
-        elif sk=='a_corrode_zone':
-            lv = self.player.active_skills.get(sk, 1)
-            radius = [100,150,200][min(lv-1,2)]
-            self.player._corrode_zone = {'x':self.player.x,'y':self.player.y-50,'radius':radius,'timer':300,'dps':lv}
-            self.ps.emit(self.player.x,self.player.y-50,20,(0,180,0))
-            self.sound.play('poison')
-            self.floating.append(FloatingText(self.player.x,self.player.y-80,'腐蚀领域',(0,180,0),22,60))
-        elif sk=='a_toxic_bomb':
-            lv = self.player.active_skills.get(sk, 1)
-            dmg = [10,15,20][min(lv-1,2)]
-            radius = [80,120,160][min(lv-1,2)]
-            for e in self.enemies:
-                if e.alive and math.hypot(e.x-self.player.x,e.y-self.player.y) < radius:
-                    e.take_damage(dmg)
-                    e.poison_timer = max(getattr(e,'poison_timer',0), 180)
-                    e.poison_dps = max(getattr(e,'poison_dps',0), lv)
-            self.shockwaves.append(Shockwave(self.player.x,self.player.y,radius,(0,200,0),6,dmg))
-            self.ps.emit(self.player.x,self.player.y,25,(0,200,0))
-            self.sound.play('poison')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'毒爆弹',(0,200,0),22,60))
-        elif sk=='a_bio_armor':
-            lv = self.player.active_skills.get(sk, 1)
-            pct = [0.20,0.35,0.50][min(lv-1,2)]
-            dur = 600
-            self.player._bio_armor_timer = dur
-            self.player._bio_armor_pct = pct
-            self.ps.emit(self.player.x,self.player.y,15,(0,255,100))
-            self.sound.play('shield')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'生物护甲',(0,255,100),22,60))
-        elif sk=='a_hive_spawn':
-            lv = self.player.active_skills.get(sk, 1)
-            cnt = [2,4,6][min(lv-1,2)]
-            for i in range(cnt):
-                e = Enemy('swarm', self.player.x+random.randint(-40,40), self.player.y-30, self.wave)
-                e.hp = 3; e.contact_dmg = 2; e.friendly_minion = True
-                self.enemies.append(e)
-            self.sound.play('summon')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'母巢孵化',(0,180,0),22,60))
-        elif sk=='a_alien_split':
-            lv = self.player.active_skills.get(sk, 1)
-            cnt = [1,2,3][min(lv-1,2)]
-            for i in range(cnt):
-                dx = random.randint(-60,60)
-                b = Bullet(self.player.x+dx,self.player.y,0,-5,(200,0,200),12,self.player.atk*2,True)
-                b.explosive = True
-                self.pb.append(b)
-            self.sound.play('summon')
-            self.floating.append(FloatingText(self.player.x,self.player.y-40,'异形分裂体',(200,0,200),22,60))
         # ============ 第二章通用大招 ============
                 # ===== Ch1 Ultimates =====
         elif sk=='u_chain_storm':
@@ -4467,420 +4985,127 @@ class Game:
             for _ in range(20): self.ps.emit(random.randint(40,WIDTH-40),random.randint(60,HEIGHT-100),5,(180,255,255))
             self.sound.play('laser'); self.trigger_shake(8, 20); self.trigger_flash((180,255,255), 8)
             self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'连锁风暴',(180,255,255),28,120))
-        # ===== Ch2 Ultimates =====
-        elif sk=='u_rift_overload':
-            if not self._ch_lock(sk, 2): return
-            for e in self.enemies:
-                if e.alive and not isinstance(e, Boss):
-                    e.mark_timer = max(getattr(e,'mark_timer',0), 480)
-                    e.armor_break_timer = max(getattr(e,'armor_break_timer',0), 480)
-                    e.stun_timer = max(getattr(e,'stun_timer',0), 60)
-            self.ps.emit(WIDTH//2,HEIGHT//2,40,(100,200,255)); self.sound.play('emp')
-            self.trigger_shake(8, 20); self.trigger_flash((100,200,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'EMP毁灭',(100,200,255),28,120))
-        elif sk=='u_quantum_echo':
-            if not self._ch_lock(sk, 2): return
-            self.player.clone_timer = max(self.player.clone_timer, 600)
-            self.player.clone_count = max(self.player.clone_count, 4)
-            self.player.invincible = max(self.player.invincible, 180)
-            self.ps.emit(self.player.x,self.player.y,30,(0,255,200)); self.sound.play('shield')
-            self.trigger_shake(8, 20); self.trigger_flash((0,255,200), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'量子回响',(0,255,200),28,120))
-        elif sk=='u_phase_cannon':
-            if not self._ch_lock(sk, 2): return
-            for e in self.enemies:
-                if e.alive:
-                    e.take_damage(25)
-                    e.disintegrate_timer = max(getattr(e,'disintegrate_timer',0), 300)
-                    e.disintegrate_dps = max(getattr(e,'disintegrate_dps',0), 0.03)
-            self.shockwaves.append(Shockwave(WIDTH//2,HEIGHT//2,300,(200,160,255),6,25))
-            self.sound.play('laser'); self.trigger_shake(8, 20); self.trigger_flash((200,160,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'???',(200,160,255),28,120))
-        elif sk=='u_gravity_crush':
-            if not self._ch_lock(sk, 2): return
-            cx, cy = WIDTH//2, HEIGHT//2
-            for e in self.enemies:
-                if e.alive and not isinstance(e, Boss) and math.hypot(e.x-cx,e.y-cy) < 280:
-                    dx=cx-e.x; dy=cy-e.y; d=math.hypot(dx,dy)
-                    if d > 0: e.x += dx/d*60; e.y += dy/d*60
-                    e.take_damage(20)
-            self.shockwaves.append(Shockwave(cx,cy,280,(100,150,255),4,20))
-            self.ps.emit(cx,cy,40,(100,150,255)); self.sound.play('bomb_s')
-            self.trigger_shake(8, 20); self.trigger_flash((100,150,255), 8)
-            self.floating.append(FloatingText(cx,cy-60,'引力碾压',(100,150,255),28,120))
-        elif sk=='u_plasma_wave':
-            if not self._ch_lock(sk, 2): return
-            for _ in range(30):
-                lb = self.gb(self.player.x+random.randint(-60,60), self.player.y-40, random.uniform(-1,1)*3, -10, (0,200,255), 10, self.player.atk*2, True)
-                lb.pierce = True; lb.pierce_count = 9999
-                self.pb.append(lb)
-            self.sound.play('laser'); self.trigger_shake(4, 10); self.trigger_flash((0,200,255), 6)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'等离子波',(0,200,255),28,120))
-        elif sk=='u_quantum_split':
-            if not self._ch_lock(sk, 2): return
-            for b in list(self.pb):
-                if b.alive and b.friendly:
-                    for ang_deg in [-30, 30]:
-                        rad = math.radians(ang_deg)
-                        nvx = b.vx*math.cos(rad)-b.vy*math.sin(rad)
-                        nvy = b.vx*math.sin(rad)+b.vy*math.cos(rad)
-                        nb = self.gb(b.x, b.y, nvx, nvy, (0,255,200), b.size, b.damage, True)
-                        nb.pierce = b.pierce; nb.pierce_count = b.pierce_count
-                        self.pb.append(nb)
-            self.sound.play('upgrade'); self.trigger_flash((0,255,200), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'量子分裂',(0,255,200),28,120))
-        elif sk=='u_time_accel':
-            if not self._ch_lock(sk, 2): return
-            self.player._time_accel_timer = 600
-            self.sound.play('upgrade'); self.trigger_flash((255,200,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'时间加速',(255,200,0),28,120))
-        elif sk=='u_emp_field':
-            if not self._ch_lock(sk, 2): return
-            for e in self.enemies:
-                if e.alive: e.stun_timer = max(getattr(e,'stun_timer',0), 180); e.take_damage(10)
-            for eb in list(self.eb): self.bullet_pool.release(eb)
-            self.eb.clear()
-            self.ps.emit(WIDTH//2,HEIGHT//2,50,(0,150,255)); self.sound.play('storm_s')
-            self.trigger_shake(8, 20); self.trigger_flash((0,150,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'电磁领域',(0,150,255),28,120))
-        elif sk=='u_drone_swarm':
-            if not self._ch_lock(sk, 2): return
-            self.player._drone_swarm_timer = 600
-            self.sound.play('summon'); self.trigger_flash((0,200,200), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'无人机群',(0,200,200),28,120))
-        elif sk=='u_laser_grid':
-            if not self._ch_lock(sk, 2): return
-            for x in range(0, WIDTH, 80):
-                for e in self.enemies:
-                    if e.alive and abs(e.x-x)<25: e.take_damage(20)
-                self.ps.emit(x, HEIGHT//2, 5, (255,100,255))
-            for y in range(0, HEIGHT, 80):
-                for e in self.enemies:
-                    if e.alive and abs(e.y-y)<25: e.take_damage(20)
-                self.ps.emit(WIDTH//2, y, 5, (255,100,255))
-            self.sound.play('laser'); self.trigger_shake(8, 20); self.trigger_flash((255,100,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'激光网格',(255,100,255),28,120))
-        elif sk=='u_shock_pulse':
-            if not self._ch_lock(sk, 2): return
-            self.shockwaves.append(Shockwave(self.player.x,self.player.y,250,(0,255,255),8,30))
-            for e in self.enemies:
-                if e.alive and math.hypot(e.x-self.player.x,e.y-self.player.y)<250:
-                    e.take_damage(25); e.stun_timer = max(getattr(e,'stun_timer',0), 60)
-            self.ps.emit(self.player.x,self.player.y,40,(0,255,255)); self.sound.play('bomb_s')
-            self.trigger_shake(8, 20); self.trigger_flash((0,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'冲击脉冲',(0,255,255),28,120))
-        elif sk=='u_phase_shift':
-            if not self._ch_lock(sk, 2): return
-            self.player._phase_shift_timer = 600
-            self.sound.play('upgrade'); self.trigger_flash((180,180,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'相位偏移',(180,180,255),28,120))
-        elif sk=='u_fusion_core':
-            if not self._ch_lock(sk, 2): return
-            self.shockwaves.append(Shockwave(WIDTH//2,HEIGHT//2,350,(255,180,0),6,60))
-            for e in self.enemies:
-                if e.alive: e.take_damage(50)
-            self.ps.emit(WIDTH//2,HEIGHT//2,60,(255,180,0)); self.sound.play('bomb_s')
-            self.trigger_shake(12, 30); self.trigger_flash((255,180,0), 10)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'聚变核心',(255,180,0),28,120))
-        # ===== Ch3 Ultimates =====
-        elif sk=='u_plague_nexus':
-            if not self._ch_lock(sk, 3): return
-            for e in self.enemies:
-                if e.alive:
-                    e.poison_timer = max(getattr(e,'poison_timer',0), 480)
-                    e.poison_dps = max(getattr(e,'poison_dps',0), 4)
-                    e.mark_timer = max(getattr(e,'mark_timer',0), 480)
-            self.ps.emit(WIDTH//2,HEIGHT//2,50,(0,200,80)); self.sound.play('poison')
-            self.trigger_shake(8, 20); self.trigger_flash((0,200,80), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'瘟疫核心',(0,200,80),28,120))
-        elif sk=='u_hive_mind':
-            if not self._ch_lock(sk, 3): return
-            cnt = 0
-            for e in self.enemies:
-                if e.alive and not isinstance(e, Boss) and cnt < 5:
-                    e.alive = False
-                    self.ps.emit(e.x,e.y,15,[e.color,NEON_GREEN,WHITE])
-                    if len(self.shockwaves)<Game.MAX_SHOCKWAVES:
-                        self.shockwaves.append(Shockwave(e.x,e.y,50,NEON_GREEN,4,0))
-                    ne = Enemy(e.etype, e.x, e.y, self.wave)
-                    ne.hp = 3; ne.contact_dmg = 2; ne.color = NEON_GREEN
-                    self.enemies.append(ne); cnt += 1
-            self.ps.emit(WIDTH//2,HEIGHT//2,30,(0,255,0)); self.sound.play('summon')
-            self.trigger_shake(8, 20); self.trigger_flash((0,255,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'蜂巢意识',(0,255,0),28,120))
-        elif sk=='u_time_rot':
-            if not self._ch_lock(sk, 3): return
-            for e in self.enemies:
-                if e.alive:
-                    e.disintegrate_timer = max(getattr(e,'disintegrate_timer',0), 600)
-                    e.disintegrate_dps = max(getattr(e,'disintegrate_dps',0), 0.05)
-                    e.freeze_timer = max(getattr(e,'freeze_timer',0), 120)
-            self.ps.emit(WIDTH//2,HEIGHT//2,45,(160,80,220)); self.sound.play('freeze_s')
-            self.trigger_shake(8, 20); self.trigger_flash((160,80,220), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'时间腐朽',(160,80,220),28,120))
-        elif sk=='u_acid_rain':
-            if not self._ch_lock(sk, 3): return
-            self.player._acid_rain_timer = 480
-            self.sound.play('poison'); self.trigger_flash((100,255,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'酸雨',(100,255,0),28,120))
-        elif sk=='u_spore_burst':
-            if not self._ch_lock(sk, 3): return
-            for _ in range(40):
-                ang = random.uniform(0, 360); rad = math.radians(ang)
-                sb = self.gb(self.player.x, self.player.y, math.cos(rad)*8, math.sin(rad)*8, (150,255,0), 8, self.player.atk, True)
-                sb.explosive = True
-                self.pb.append(sb)
-            self.ps.emit(self.player.x,self.player.y,30,(150,255,0)); self.sound.play('bomb_s')
-            self.trigger_shake(8, 20); self.trigger_flash((150,255,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'孢子爆发',(150,255,0),28,120))
-        elif sk=='u_tentacle_grasp':
-            if not self._ch_lock(sk, 3): return
-            for e in self.enemies:
-                if e.alive and not isinstance(e, Boss) and math.hypot(e.x-self.player.x,e.y-self.player.y)<200:
-                    dx=self.player.x-e.x; dy=self.player.y-e.y; d=math.hypot(dx,dy)
-                    if d > 0: e.x += dx/d*80; e.y += dy/d*80
-                    e.take_damage(15); e.freeze_timer = max(getattr(e,'freeze_timer',0), 120)
-            self.shockwaves.append(Shockwave(self.player.x,self.player.y,200,(180,80,255),4,15))
-            self.sound.play('bomb_s'); self.trigger_flash((180,80,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'触手抓取',(180,80,255),28,120))
-        elif sk=='u_bio_shield':
-            if not self._ch_lock(sk, 3): return
-            self.player._bio_shield_timer = 480
-            self.player.hp = min(self.player.max_hp, self.player.hp + 20)
-            self.ps.emit(self.player.x,self.player.y,20,(0,255,150)); self.sound.play('heal')
-            self.trigger_flash((0,255,150), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'生物护盾',(0,255,150),28,120))
-        elif sk=='u_venom_cloud':
-            if not self._ch_lock(sk, 3): return
-            self.player._venom_cloud_timer = 360
-            self.sound.play('poison'); self.trigger_flash((0,200,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'毒雾',(0,200,0),28,120))
-        elif sk=='u_parasite_bomb':
-            if not self._ch_lock(sk, 3): return
-            for e in self.enemies:
-                if e.alive:
-                    e.poison_timer = max(getattr(e,'poison_timer',0), 600)
-                    e.poison_dps = max(getattr(e,'poison_dps',0), 6)
-                    e.take_damage(10)
-            self.ps.emit(WIDTH//2,HEIGHT//2,40,(0,180,0)); self.sound.play('bomb_s')
-            self.trigger_shake(8, 20); self.trigger_flash((0,180,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'寄生炸弹',(0,180,0),28,120))
-        elif sk=='u_mutagen_wave':
-            if not self._ch_lock(sk, 3): return
-            for e in self.enemies:
-                if e.alive:
-                    e.max_hp = max(1, e.max_hp // 2); e.hp = min(e.hp, e.max_hp)
-                    e.take_damage(5)
-            self.ps.emit(WIDTH//2,HEIGHT//2,40,(200,100,255)); self.sound.play('storm_s')
-            self.trigger_shake(8, 20); self.trigger_flash((200,100,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'诱变波',(200,100,255),28,120))
-        elif sk=='u_root_trap':
-            if not self._ch_lock(sk, 3): return
-            for e in self.enemies:
-                if e.alive and not isinstance(e, Boss):
-                    e.freeze_timer = max(getattr(e,'freeze_timer',0), 240)
-                    e.take_damage(12)
-            self.ps.emit(WIDTH//2,HEIGHT//2,30,(100,180,0)); self.sound.play('freeze_s')
-            self.trigger_flash((100,180,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'根须陷阱',(100,180,0),28,120))
-        elif sk=='u_flesh_golem':
-            if not self._ch_lock(sk, 3): return
-            self.player._flesh_golem_timer = 600
-            self.sound.play('summon'); self.trigger_flash((200,50,50), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'血肉傀儡',(200,50,50),28,120))
-        elif sk=='u_organism_nova':
-            if not self._ch_lock(sk, 3): return
-            self.shockwaves.append(Shockwave(self.player.x,self.player.y,350,(0,255,100),6,60))
-            for e in self.enemies:
-                if e.alive: e.take_damage(50); e.poison_timer = max(getattr(e,'poison_timer',0), 300)
-            self.ps.emit(self.player.x,self.player.y,60,(0,255,100)); self.sound.play('bomb_s')
-            self.trigger_shake(12, 30); self.trigger_flash((0,255,100), 10)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'生体新星',(0,255,100),28,120))
-        elif sk=='u_orbital_laser':
-            self.player._laser_timer = 300  # 5 seconds at 60 FPS
-            self.sound.play('laser')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'天基激光',(255,255,0),28,120))
-        elif sk=='u_orbital_bomb':
-            for i in range(20):
-                x=random.randint(40,WIDTH-40); y=random.randint(60,HEIGHT-100)
-                for e in self.enemies:
-                    if e.alive and math.hypot(e.x-x,e.y-y)<60: e.take_damage(10)
-                self.shockwaves.append(Shockwave(x,y,60,(255,100,0),6,10))
-            self.sound.play('bomb_s')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'轨道轰炸',(255,100,0),28,120))
-        elif sk=='u_cyber_storm':
-            self.player._cyber_storm_timer = 300
-            for e in self.enemies:
-                if e.alive: e.take_damage(5); e.stun_timer = max(getattr(e,'stun_timer',0),60)
-            self.ps.emit(WIDTH//2,HEIGHT//2,50,(0,200,255))
-            self.sound.play('storm_s')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'赛博风暴',(0,200,255),28,120))
-        elif sk=='u_quantum_annihil':
-            self.shockwaves.append(Shockwave(self.player.x,self.player.y,250,(200,0,255),6,50))
-            for e in self.enemies:
-                if e.alive and math.hypot(e.x-self.player.x,e.y-self.player.y)<250: e.take_damage(50)
-            for b in self.eb: self.bullet_pool.release(b)
-            self.eb.clear()
-            self.sound.play('bomb_s')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'量子殦灭',(200,0,255),28,120))
-        elif sk=='u_overclock_barrage':
-            self.player._overclock_timer = 600
-            self.player._overclock_mult = 5
-            self.ps.emit(self.player.x,self.player.y,25,(255,200,0))
-            self.sound.play('fire')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'超频弹幕',(255,200,0),28,120))
-        elif sk=='u_plasma_array':
-            for i in range(6):
-                self.drones.append({'angle':i*(math.pi/3),'hp':10,'max_hp':10,'radius':80,'shoot_cd':0,'timer':600,'max_timer':600,'x':0,'y':0})
-            self.sound.play('drone_s')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'等离子阵列',(0,180,255),28,120))
-        elif sk=='u_time_freeze':
-            for e in self.enemies:
-                if e.alive: e.freeze_timer = max(getattr(e,'freeze_timer',0),300)
-            self.ps.emit(WIDTH//2,HEIGHT//2,40,(100,100,255))
-            self.sound.play('freeze_s')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'时空冻结',(100,100,255),28,120))
-        elif sk=='u_emp_annihil':
-            for e in self.enemies:
-                if e.alive: e.stun_timer = max(getattr(e,'stun_timer',0),180); e.take_damage(20)
-            for b in self.eb: self.bullet_pool.release(b)
-            self.eb.clear()
-            self.ps.emit(WIDTH//2,HEIGHT//2,50,(0,255,200))
-            self.sound.play('emp')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'全域EMP',(0,255,200),28,120))
-        elif sk=='u_shield_matrix':
-            self.player.invincible = max(self.player.invincible, 600)
-            self.player.hp = self.player.max_hp
-            self.ps.emit(self.player.x,self.player.y,30,(255,255,100))
-            self.sound.play('shield')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'护盾矩阵',(255,255,100),28,120))
-        elif sk=='u_fusion_strike':
-            self.shockwaves.append(Shockwave(WIDTH//2,HEIGHT//2,400,(255,200,0),4,100))
-            for e in self.enemies:
-                if e.alive: e.take_damage(100)
-            for b in self.eb: self.bullet_pool.release(b)
-            self.eb.clear()
-            self.sound.play('bomb_s')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,200,0), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'核聚变打击',(255,200,0),32,120))
-        # ============ 第三章通用大招 ============
-        elif sk=='u_hive_summon':
-            for i in range(12):
-                e = Enemy('swarm', random.randint(40,WIDTH-40), self.player.y-50, self.wave)
-                e.hp = 3; e.contact_dmg = 2
-                self.enemies.append(e)
-            self.sound.play('summon')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'异形母巢',(0,180,0),28,120))
-        elif sk=='u_abyss_devour':
-            total = 0
-            for e in self.enemies:
-                if e.alive: e.take_damage(15); total += 3
-            self.player.hp = min(self.player.max_hp, self.player.hp + total)
-            self.ps.emit(self.player.x,self.player.y,30,(180,0,0))
-            self.sound.play('poison')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'深渊吞噬',(180,0,0),28,120))
-        elif sk=='u_bloodvine_frenzy':
-            for e in self.enemies:
-                if e.alive:
-                    e.poison_timer = max(getattr(e,'poison_timer',0), 480)
-                    e.poison_dps = max(getattr(e,'poison_dps',0), 3)
-                    e.stun_timer = max(getattr(e,'stun_timer',0), 120)
-            self.ps.emit(WIDTH//2,HEIGHT//2,40,(0,180,0))
-            self.sound.play('poison')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'血藤狂潮',(0,180,0),28,120))
-        elif sk=='u_spore_storm':
-            for e in self.enemies:
-                if e.alive:
-                    e.poison_timer = max(getattr(e,'poison_timer',0), 480)
-                    e.poison_dps = max(getattr(e,'poison_dps',0), 2)
-            self.ps.emit(WIDTH//2,HEIGHT//2,50,(0,200,0))
-            self.sound.play('poison')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'孢子风暴',(0,200,0),28,120))
-        elif sk=='u_corrode_rain':
-            self.player._corrode_rain_timer = 600
-            self.sound.play('poison')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'腐蚀之雨',(0,150,0),28,120))
-        elif sk=='u_gene_surge':
-            self.player._gene_surge_timer = 600
-            self.player.atk *= 3; self.player.speed *= 2
-            self.ps.emit(self.player.x,self.player.y,30,(255,0,100))
-            self.sound.play('evo')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'基因暴走',(255,0,100),28,120))
-        elif sk=='u_swarm_tide':
-            for i in range(20):
-                b = Bullet(random.randint(40,WIDTH-40), self.player.y-20, random.uniform(-2,2), -6, (200,200,0), 5, 3, True)
-                b.homing = 5
-                self.pb.append(b)
-            self.sound.play('summon')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'虫潮涌动',(200,200,0),28,120))
-        elif sk=='u_toxin_nova':
-            self.shockwaves.append(Shockwave(self.player.x,self.player.y,300,(0,255,0),5,30))
-            for e in self.enemies:
-                if e.alive and math.hypot(e.x-self.player.x,e.y-self.player.y)<300:
-                    e.take_damage(30)
-                    e.poison_timer = max(getattr(e,'poison_timer',0), 300)
-                    e.poison_dps = max(getattr(e,'poison_dps',0), 3)
-            self.sound.play('poison')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'毒核爆裂',(0,255,0),28,120))
-        elif sk=='u_evo_fury':
-            self.player._evo_fury_timer = 600
-            self.player.atk *= 2; self.player.speed *= 2
-            self.ps.emit(self.player.x,self.player.y,40,(255,50,50))
-            self.sound.play('evo')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'进化狂怒',(255,50,50),28,120))
-        elif sk=='u_doomsday_bio':
-            self.shockwaves.append(Shockwave(self.player.x,self.player.y,500,(200,0,0),3,80))
-            for e in self.enemies:
-                if e.alive: e.take_damage(80)
-            for i in range(8):
-                e = Enemy('swarm', random.randint(40,WIDTH-40), self.player.y-50, self.wave)
-                e.hp = 5; e.contact_dmg = 3
-                self.enemies.append(e)
-            self.sound.play('bomb_s')
-            self.trigger_shake(8, 20)
-            self.trigger_flash((255,255,255), 8)
-            self.floating.append(FloatingText(self.player.x,self.player.y-60,'终焉生物兵器',(200,0,0),32,120))
 
-        # Restore enemies list after skill activation
-        if _saved_enemies is not None:
-            self.enemies = _saved_enemies
+        # ===== Ch2 Ultimates ===== removed
+
+        # ===== 新增大招实现 =====
+        elif sk=='u_time_stop':
+            lv = self.player.active_skills.get(sk, 1)
+            dur = {1:180, 2:240, 3:300}.get(lv, 180)
+            cd = {1:2700, 2:2100, 3:1500}.get(lv, 2700)
+            for e in self.enemies:
+                if e.alive: e.freeze_timer = max(getattr(e,'freeze_timer',0), dur)
+            for eb in list(self.eb):
+                eb._frozen = True; eb._orig_vx = eb.vx; eb._orig_vy = eb.vy
+                eb.vx = 0; eb.vy = 0
+            self.player._time_stop_timer = dur
+            self.player._time_stop_lv = lv
+            # Lv3: damage all frozen enemies
+            if lv >= 3:
+                for e in self.enemies:
+                    if e.alive: e.take_damage(self.player.atk * 5)
+            elif lv >= 2:
+                for e in self.enemies:
+                    if e.alive: e.take_damage(self.player.atk * 2)
+            for r in range(50, 400, 50):
+                self.shockwaves.append(Shockwave(WIDTH//2, HEIGHT//2, r, (200,200,255), 3, 0))
+            self.screen_flash_color = (200,200,255); self.screen_flash_timer = 30
+            self.sound.play('freeze_s'); self.trigger_shake(10, 25)
+            self.player.active_cds[sk] = cd
+            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'时间静止',(200,200,255),32,120))
+        elif sk=='u_black_hole':
+            lv = self.player.active_skills.get(sk, 1)
+            dur = {1:300, 2:360, 3:420}.get(lv, 300)
+            cd = {1:3600, 2:2700, 3:1800}.get(lv, 3600)
+            radius = {1:300, 2:400, 3:500}.get(lv, 300)
+            self.player._black_hole_timer = dur
+            self.player._black_hole_x = WIDTH // 2
+            self.player._black_hole_y = HEIGHT // 2
+            self.player._black_hole_radius = radius
+            self.player._black_hole_lv = lv
+            self._bh_dmg_mult = {}  # track doubling damage per enemy
+            for r in range(400, 50, -50):
+                self.shockwaves.append(Shockwave(WIDTH//2, HEIGHT//2, r, (150,0,200), 4, 0))
+            self.screen_flash_color = (100,0,150); self.screen_flash_timer = 20
+            self.sound.play('storm_s'); self.trigger_shake(12, 30)
+            self.player.active_cds[sk] = cd
+            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'黑洞吸引',(150,0,200),32,120))
+        elif sk=='u_energy_absorb':
+            lv = self.player.active_skills.get(sk, 1)
+            heal_cap = {1:20, 2:40, 3:60}.get(lv, 20)
+            cd = {1:1800, 2:1500, 3:1200}.get(lv, 1800)
+            healed = 0
+            for eb in list(self.eb):
+                self.bullet_pool.release(eb); healed += 1
+            self.eb.clear()
+            heal_amt = min(healed, heal_cap)
+            self.player.hp = min(self.player.max_hp, self.player.hp + heal_amt)
+            if lv >= 2: self.player.invincible = max(self.player.invincible, 180)
+            if lv >= 3: self.player.invincible = max(self.player.invincible, 300); self.player.atk += 3
+            for r in range(300, 30, -40):
+                self.shockwaves.append(Shockwave(self.player.x, self.player.y, r, (0,255,200), 3, 0))
+            self.screen_flash_color = (0,255,200); self.screen_flash_timer = 15
+            self.sound.play('heal_s'); self.trigger_shake(4, 10)
+            self.player.active_cds[sk] = cd
+            self.floating.append(FloatingText(self.player.x,self.player.y-40,f'+{healed}HP',(0,255,200),26,60))
+        elif sk=='u_phantom_slash':
+            lv = self.player.active_skills.get(sk, 1)
+            mult = {1:3, 2:5, 3:8}.get(lv, 3)
+            cd = {1:2700, 2:2100, 3:1500}.get(lv, 2700)
+            targets = [e for e in self.enemies if e.alive]
+            for e in targets:
+                dmg = self.player.atk * mult
+                e.take_damage(dmg)
+                if lv >= 2: e.stun_timer = max(getattr(e,'stun_timer',0), 60)
+                if lv >= 3: e.take_damage(self.player.atk * 3)
+                self.shockwaves.append(Shockwave(e.x, e.y, 40, (200,100,255), 4, 0))
+                self.player.x = e.x; self.player.y = e.y - 30
+            self.player.invincible = max(self.player.invincible, 60)
+            self.screen_flash_color = (200,100,255); self.screen_flash_timer = 20
+            self.sound.play('slash_s'); self.trigger_shake(10, 25)
+            self.player.active_cds[sk] = cd
+            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'幻影斘击',(200,100,255),32,120))
+        elif sk=='u_star_fall':
+            lv = self.player.active_skills.get(sk, 1)
+            dur = {1:240, 2:360, 3:480}.get(lv, 240)
+            cd = {1:2400, 2:1800, 3:1200}.get(lv, 2400)
+            self.player._star_fall_timer = dur
+            self.player._star_fall_count = 0
+            self.player._star_fall_lv = lv
+            self.shockwaves.append(Shockwave(WIDTH//2, 0, 400, (255,200,100), 5, 0))
+            self.screen_flash_color = (255,200,100); self.screen_flash_timer = 20
+            self.sound.play('explosion'); self.trigger_shake(8, 20)
+            self.player.active_cds[sk] = cd
+            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'星辰坠落',(255,200,100),32,120))
+        elif sk=='u_sword_aura':
+            lv = self.player.active_skills.get(sk, 1)
+            dur = {1:480, 2:600, 3:720}.get(lv, 480)
+            cd = {1:2400, 2:2100, 3:1800}.get(lv, 2400)
+            blades = {1:3, 2:4, 3:5}.get(lv, 3)
+            self.player._sword_aura_timer = dur
+            self.player._sword_aura_lv = lv
+            self.player._sword_aura_blades = blades
+            for r in range(30, 150, 30):
+                self.shockwaves.append(Shockwave(self.player.x, self.player.y, r, (255,255,200), 3, 0))
+            self.screen_flash_color = (255,255,200); self.screen_flash_timer = 12
+            self.sound.play('upgrade'); self.trigger_shake(6, 15)
+            self.player.active_cds[sk] = cd
+            self.floating.append(FloatingText(self.player.x,self.player.y-60,'剑气领域',(255,255,200),32,120))
+        # ===== Hidden: Void Storm =====
+        elif sk=='a_void_storm':
+            lv = self.player.active_skills.get(sk, 1)
+            dur = 300  # 5 seconds vortex
+            cd = 1800  # 30 seconds cooldown
+            self.player._void_storm_timer = dur
+            self.player._void_storm_lv = lv
+            for r in range(50, 500, 50):
+                self.shockwaves.append(Shockwave(WIDTH//2, HEIGHT//2, r, (150,0,255), 4, 0))
+            self.screen_flash_color = (150,0,255); self.screen_flash_timer = 30
+            self.sound.play('storm_s'); self.trigger_shake(15, 40)
+            self.player.active_cds[sk] = cd
+            self.floating.append(FloatingText(WIDTH//2,HEIGHT//2-60,'\u865a\u7a7a\u98ce\u66b4',(150,50,255),36,120))
+
+        # ============ 第三章通用大招 ============
     def trigger_shake(self, intensity=5, duration=15):
         self.screen_shake_timer = max(self.screen_shake_timer, duration)
         self.screen_shake_intensity = max(self.screen_shake_intensity, intensity)
@@ -4893,6 +5118,7 @@ class Game:
         if not self.fullscreen: return pos
         sw, sh = self.screen.get_size()
         scale = min(sw / WIDTH, sh / HEIGHT)
+        if scale <= 0: return pos  # 防止除零
         scaled_w = int(WIDTH * scale)
         scaled_h = int(HEIGHT * scale)
         x_off = (sw - scaled_w) // 2
@@ -4964,9 +5190,8 @@ class Game:
         font_small_14 = FloatingText._get_font(14)
         font_small_16 = FloatingText._get_font(16)
         for i,ft in enumerate(FIGHTERS):
-            col=i%5;row=i//5
-            cx=25+col*132;cy=90+row*310;sel=(i==self.fighter_sel)
-            bg=(30,30,60) if sel else (20,20,35)
+            if i == 10: continue  # Hidden character, not shown
+            col=i%5;row=i//5;cx=25+col*132;cy=90+row*310;sel=(i==self.fighter_sel);bg=(30,30,60) if sel else (20,20,35)
             pygame.draw.rect(self.screen,bg,(cx,cy,122,290),border_radius=8)
             border_color=NEON_CYAN if sel else GRAY
             pygame.draw.rect(self.screen,border_color,(cx,cy,122,290),3,border_radius=8)
@@ -5023,10 +5248,24 @@ class Game:
         self._draw_chapter_bg()
         if self.base_obj: self.base_obj.draw(self.screen)
         for e in self.enemies: e.draw(self.screen)
+        # Void Eye target indicator
+        if self.player and getattr(self.player, '_void_target', None):
+            _vt = self.player._void_target
+            if getattr(_vt, 'alive', False):
+                vx, vy = int(_vt.x), int(_vt.y)
+                pulse = int(math.sin(self.mt * 0.15) * 4)
+                pygame.draw.circle(self.screen, (180,50,255), (vx, vy - 24), 10 + pulse, 2)
+                pygame.draw.circle(self.screen, (255,150,255), (vx, vy - 24), 5 + pulse // 2)
+                _mult = getattr(self.player, '_void_dmg_mult', 1.0)
+                if _mult > 1.0:
+                    mt = self.ft.render(f'x{int(_mult)}', True, (180,50,255))
+                    self.screen.blit(mt, (vx - mt.get_width()//2, vy - 40))
         for b in self.pb: b.draw(self.screen)
         for b in self.eb: b.draw(self.screen)
         for sw in self.shockwaves: sw.draw(self.screen)
         for h in self.weather_hazards: h.draw(self.screen)
+        for vx in self.vortices:
+            if hasattr(vx, "draw_debug"): vx.draw_debug(self.screen, self.ft)
         # Draw drones
         for dr in self.drones:
             sx, sy = int(dr['x']), int(dr['y'])
@@ -5070,8 +5309,8 @@ class Game:
             pygame.draw.rect(self.screen, NEON_BLUE, (bx + int(bw * ratio), by, int(bw * temp_ratio), bh))
         t=self.ft.render(f'HP {self.player.hp}/{self.player.max_hp}' + (f' +{self.player.temp_hp}' if self.player.temp_hp > 0 else ''),True,WHITE)
         self.screen.blit(t,(bx,by+bh+2))
-        if getattr(self.player, "damage_reduce_pct", 0) > 0:
-            dr=self.ft.render(f"减伤 {int(round(self.player.damage_reduce_pct*100))}%",True,NEON_GREEN)
+        if self.base_obj and getattr(self.base_obj, "damage_reduce_pct", 0) > 0:
+            dr=self.ft.render(f"基地减伤 {int(round(self.base_obj.damage_reduce_pct*100))}%",True,NEON_GREEN)
             self.screen.blit(dr,(bx,by+bh+16))
         if getattr(self, '_fighter_evolution', None):
             evo_txt = 'Mk-II' if self._fighter_evolution == 'mk2' else '异化'
@@ -5097,11 +5336,11 @@ class Game:
                        6: '潜行超之变', 7: '冰霜超之变', 8: '风暴超之变', 9: '圣光超之变', 10: '机甲超之变'}
             _sm_colors = {1: (255,50,50), 2: (255,100,255), 3: (255,200,0), 4: (255,100,0), 5: (100,200,255),
                           6: (150,0,200), 7: (100,180,255), 8: (0,200,100), 9: (255,220,100), 10: (180,180,200)}
-            _sm_colors = {1: (255,50,50), 2: (255,100,255), 3: (255,200,0), 4: (255,100,0), 5: (100,200,255)}
-            _sn = self.player.super_mut
-            _sm_txt = self.ft.render(f'★{_sm_names.get(_sn, "")}★', True, _sm_colors.get(_sn, WHITE))
-            self.screen.blit(_sm_txt, (WIDTH//2 - _sm_txt.get_width()//2, 26))
-        # Low HP warning pulse
+            _sm_list = getattr(self.player, '_super_muts', [])
+            _sm_parts = [_sm_names.get(s, "") for s in _sm_list]
+            _sm_color = _sm_colors.get(_sm_list[-1], WHITE) if _sm_list else WHITE
+            _sm_txt = self.ft.render(chr(9733) + chr(9733).join(_sm_parts) + chr(9733), True, _sm_color)
+            self.screen.blit(_sm_txt, (WIDTH//2 - _sm_txt.get_width()//2, 30))
         if self.player.alive and self.player.hp / max(1,self.player.max_hp) <= 0.25:
             pulse = int(abs(math.sin(self.mt * 0.08)) * 60)
             warn_surf = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
@@ -5113,13 +5352,13 @@ class Game:
             shield_surf = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
             pygame.draw.rect(shield_surf, (100, 200, 255, pulse2), (0, 0, WIDTH, HEIGHT), 4)
             self.screen.blit(shield_surf, (0, 0))
-        # 圣光超之变: 每秒回复5%HP
-        if self.player.alive and getattr(self.player, '_super_holy_regen', False) and self.mt % 60 == 0:
+        # 圣光超之变: 每秒回复5%HP (仅在游玩状态生效)
+        if self.state == Game.SPA and self.player.alive and getattr(self.player, '_super_holy_regen', False) and self.mt % 60 == 0:
             _heal = max(1, self.player.max_hp // 20)
             self.player.hp = min(self.player.max_hp, self.player.hp + _heal)
             self.ps.emit(self.player.x, self.player.y, 5, (255,220,100))
-        # 机甲超之变: 自动炮台
-        if self.player.alive and getattr(self.player, '_super_auto_turret', False) and self.mt % 15 == 0:
+        # 机甲超之变: 自动炮台 (仅在游玩状态生效)
+        if self.state == Game.SPA and self.player.alive and getattr(self.player, '_super_auto_turret', False) and self.mt % 15 == 0:
             for _t_e in self.enemies:
                 if _t_e.alive:
                     _tdx = _t_e.x - self.player.x; _tdy = _t_e.y - self.player.y
@@ -5127,7 +5366,7 @@ class Game:
                     if _td > 0 and _td < 400:
                         _tvx = _tdx/_td*6; _tvy = _tdy/_td*6
                         _tb = Bullet(self.player.x, self.player.y, _tvx, _tvy, (180,180,200), 6, max(1, self.player.atk//2), True)
-                        self.pb.append(_tb)
+                        if len(self.pb) < Game.MAX_BULLETS: self.pb.append(_tb)
                         break
         # Super mutation aura glow
         if self.player.alive and getattr(self.player, 'super_mut', 0) > 0:
@@ -5153,7 +5392,7 @@ class Game:
         bw=50;gap=5;total=len(skills)*(bw+gap)-gap
         sx=WIDTH//2-total//2;sy=HEIGHT-65
         icons={'a_shield':'盾','a_bomb':'爆','a_slow':'缓',
-               'a_beam':'激','a_dash':'闪','a_magnet':'引','a_drone':'僚',
+               'a_beam':'激','a_dash':'闪','a_drone':'僚',
                'a_heal':'愈','a_barrage':'弹',
                'a_freeze_zone':'冰','a_meteor':'陨','a_tornado':'风',
                'a_holy_baptism':'圣','a_shadow_drain':'吸','a_mech_storm':'机',
@@ -5171,23 +5410,25 @@ class Game:
                'u_evo_fury':'怒','u_doomsday_bio':'兵',
                'c1_armor_break':'破','c1_chain':'链','c1_mark':'标',
                'u_chain_storm':'雷',
-               'c2_gravity_field':'引','c2_disintegrate':'解',
-               'u_rift_overload':'隙','u_quantum_echo':'回','u_phase_cannon':'炮',
-               'c3_link':'连',
-               'u_plague_nexus':'瘟','u_hive_mind':'蜂','u_time_rot':'衰',
-               'u_gravity_crush':'压','u_plasma_wave':'波','u_quantum_split':'裂','u_time_accel':'速',
-               'u_emp_field':'磁','u_drone_swarm':'机','u_laser_grid':'网','u_shock_pulse':'冲',
-               'u_phase_shift':'移','u_fusion_core':'聚',
-               'u_acid_rain':'酸','u_spore_burst':'孢','u_tentacle_grasp':'触','u_bio_shield':'盾',
-               'u_venom_cloud':'雾','u_parasite_bomb':'寄','u_mutagen_wave':'变','u_root_trap':'根',
-               'u_flesh_golem':'傀','u_organism_nova':'星',
+               'u_time_stop':'时','u_black_hole':'洞','u_energy_absorb':'吸',
+               'u_phantom_slash':'斩','u_star_fall':'星','u_sword_aura':'剑',
+               'a_void_storm':'虚',
                'mutation':'变','mutation_1':'变','mutation_2':'变','mutation_3':'变','mutation_4':'变',
-               'super_mut':'超'}
+               'super_mut':'超',
+                'combo_time_hole':'洞','combo_orbital_fusion':'聚','combo_overclock_plasma':'炮',
+                'combo_emp_storm':'暗','combo_eternal_barrier':'垒','combo_abyss_rage':'暴',
+                'combo_toxic_apocalypse':'毒','combo_star_sword':'星',
+                'combo_ice_laser':'冰','combo_meteor_bomb':'炸','combo_holy_tornado':'旋'}
         # 使用缓存字体避免每帧创建
         font_18 = FloatingText._get_font(18)
         for i,(sk,lv) in enumerate(skills):
             bx=sx+i*(bw+gap);cd=self.player.active_cds.get(sk,0)
             bg=DARK_GRAY if cd>0 else NEON_BLUE
+            # Combo skills get a pulsing glow
+            if sk.startswith("combo_"):
+                _pulse = int(abs(math.sin(self.mt * 0.05)) * 100)
+                _combo_color = (min(255, 100+_pulse), min(255, 50+_pulse), 255)
+                pygame.draw.rect(self.screen, _combo_color, (bx-2, sy-2, bw+4, bw+4), border_radius=7)
             pygame.draw.rect(self.screen,bg,(bx,sy,bw,bw),border_radius=5)
             pygame.draw.rect(self.screen,WHITE if cd>0 else NEON_CYAN,(bx,sy,bw,bw),2,border_radius=5)
             icon=icons.get(sk,'?')
@@ -5290,6 +5531,7 @@ class Game:
         if ft_p.get('bounce'): self.player.bounce = ft_p['bounce']
         if ft_p.get('regen_speed'): self.player.regen_speed = ft_p['regen_speed']
         if ft_p.get('regen_amount'): self.player.regen_amount = ft_p['regen_amount']
+        if ft_p.get('void_eye'): self.player.void_eye = ft_p['void_eye']
         self.player.x = WIDTH // 4; self.player.y = HEIGHT // 2
         self.player.active_skills = dict(ft_p.get('active', {}))
         self.player.active_cds = {k: 0 for k in self.player.active_skills}
@@ -5320,6 +5562,8 @@ class Game:
         for _upick in self._ai_upgrades:
             _reapply_ai_upgrade(self.duel_ai, _upick, self.duel_ai_sel)
         # Player upgrades are applied via _apply_upgrade (upgrade screen)
+        for _b in self.pb: self.bullet_pool.release(_b)
+        for _b in self.eb: self.bullet_pool.release(_b)
         self.enemies = []; self.pb = []; self.eb = []; self.ps.particles = []
         self.duel_rounds += 1
         self.upgrade_counts = {}
@@ -5454,17 +5698,6 @@ class Game:
                         elif sk == 'a_shadow_clone':
                             if _dist < 350: _pri = 60
                         # Railgun: big single target hit
-                        elif sk == 'a_railgun':
-                            if _dist < 250 and _x_aligned: _pri = 75
-                            elif _dist < 350: _pri = 35
-                        # EMP: slow + damage
-                        elif sk == 'a_emp_pulse':
-                            if _dist < 250: _pri = 70
-                        # Default: low priority fallback
-                        else:
-                            if _dist < 250: _pri = 25
-                        if _pri > 0:
-                            _candidates.append((sk, _pri))
                     # Pick highest priority skill, add randomness to decision
                     if _candidates:
                         _candidates.sort(key=lambda x: -x[1])
@@ -5476,8 +5709,12 @@ class Game:
         # Update bullets
         for b in self.pb: b.update([self.duel_ai] if self.duel_ai.alive else [])  # track AI
         for b in self.eb: b.update([self.player] if self.player.alive else [])  # track player
+        _dead_pb = [b for b in self.pb if not b.alive]
         self.pb = [b for b in self.pb if b.alive]
+        for _b in _dead_pb: self.bullet_pool.release(_b)
+        _dead_eb = [b for b in self.eb if not b.alive]
         self.eb = [b for b in self.eb if b.alive]
+        for _b in _dead_eb: self.bullet_pool.release(_b)
         # Player bullets hit AI
         for b in self.pb[:]:
             if not b.alive or not self.duel_ai.alive: continue
@@ -5542,7 +5779,7 @@ class Game:
         lv = ai.active_skills.get(sk, 1)
         cd_map = {'a_shield':600,'a_bomb':900,'a_beam':480,'a_heal':360,
                   'a_freeze_zone':720,'a_meteor':900,'a_tornado':600,
-                  'a_dash':240,'a_magnet':600,'a_drone':600,
+                  'a_dash':240,'a_drone':600,
                   'a_barrage':600,'a_slow':720,
                   'a_holy_baptism':900,'a_shadow_drain':480,'a_mech_storm':900,
                   'a_shadow_clone':720,'a_railgun':600,'a_emp_pulse':600}
@@ -5643,20 +5880,6 @@ class Game:
                     b = Bullet(cx, cy, math.sin(ang)*spd, math.cos(ang)*spd, (200,100,255), 6, max(1, ai.atk // 2), False)
                     self.eb.append(b)
             self.ps.emit(ox, oy, 15, (200,100,255))
-        elif sk == 'a_railgun':
-            rail_dmg = 15 + lv * 10
-            if self.player and self.player.alive:
-                self.player.take_damage(rail_dmg)
-                self.ps.emit(self.player.x, self.player.y, 25, (0,255,255))
-            self.trigger_shake(6, 12)
-        elif sk == 'a_emp_pulse':
-            emp_dmg = 8 + lv * 5
-            if self.player and self.player.alive:
-                self.player.take_damage(emp_dmg)
-                self.player.slow_mult = 0.2; self.player.slow_timer = 180
-                self.ps.emit(self.player.x, self.player.y, 20, (100,200,255))
-        self.floating.append(FloatingText(ox, oy-30, 'AI!', NEON_RED, 18, 40))
-
     def _apply_ai_upgrade(self):
         """Give AI a random upgrade from the full pool"""
         ai = self.duel_ai
@@ -5676,7 +5899,6 @@ class Game:
         pool += [('bounce',)] * 1
         pool += [('big_bomb',)] * 1
         pool += [('shield_shot',)] * 1
-        pool += [('damage_reduce',)] * 1
         # === MUTATIONS (weight 2 each, progressive) ===
         ai_mut = getattr(ai, 'mutation', 0)
         if ai_mut < 1: pool += [('mutation_1',)] * 2
@@ -5684,8 +5906,8 @@ class Game:
         if ai_mut >= 2 and ai_mut < 3: pool += [('mutation_3',)] * 1
         if ai_mut >= 3 and ai_mut < 4: pool += [('mutation_4',)] * 1
         # === SUPER MUTATION (weight 1, rare) ===
-        if getattr(ai, 'super_mut', 0) == 0:
-            pool += [('super_mut',)] * 1
+        # Allow multiple super mutations for AI too
+        pool += [('super_mut',)] * 1
         # === ACTIVE SKILLS / ULTIMATES (weight 2) ===
         pool += [('active_skill',)] * 2
         # Pick random upgrade
@@ -5729,15 +5951,12 @@ class Game:
         elif pick == 'shield_shot':
             ai.shield_shot = min(3, getattr(ai, 'shield_shot', 0) + 1)
             upgrade_name = '弹幕'
-        elif pick == 'damage_reduce':
-            ai.damage_reduce_pct = min(0.8, ai.damage_reduce_pct + 0.10)
-            upgrade_name = '减伤'
         elif pick == 'mutation_1':
             ai.mutation = 1
             ft_id = ai.fighter_type
             if ft_id == 0: ai._mut1_chain_lightning = 3; ai.atk += 1
             elif ft_id == 1: ai.pierce = 4; ai._mut1_infinite_pierce = True
-            elif ft_id == 2: ai._mut1_reflect = 0.5; ai.damage_reduce_pct = min(0.8, ai.damage_reduce_pct + 0.10)
+            elif ft_id == 2: ai._mut1_reflect = 0.5; ai.damage_reduce_pct = min(0.99, ai.damage_reduce_pct + 0.10)
             elif ft_id == 3: ai._mut1_ice_trail = True; ai.freeze = max(ai.freeze, 1)
             elif ft_id == 4: ai._mut1_fire_zone = True; ai.atk += 2
             elif ft_id == 5: ai._mut1_split = True; ai.atk += 1
@@ -6065,14 +6284,12 @@ def _reapply_ai_upgrade(ai, pick, ft_sel):
         ai.big_bomb = min(3, ai.big_bomb + 1)
     elif pick == 'shield_shot':
         ai.shield_shot = min(3, getattr(ai, 'shield_shot', 0) + 1)
-    elif pick == 'damage_reduce':
-        ai.damage_reduce_pct = min(0.8, ai.damage_reduce_pct + 0.10)
     elif pick == 'mutation_1':
         ai.mutation = 1
         ft_id = ft_sel
         if ft_id == 0: ai._mut1_chain_lightning = 3; ai.atk += 1
         elif ft_id == 1: ai.pierce = 4; ai._mut1_infinite_pierce = True
-        elif ft_id == 2: ai._mut1_reflect = 0.5; ai.damage_reduce_pct = min(0.8, ai.damage_reduce_pct + 0.10)
+        elif ft_id == 2: ai._mut1_reflect = 0.5; ai.damage_reduce_pct = min(0.99, ai.damage_reduce_pct + 0.10)
         elif ft_id == 3: ai._mut1_ice_trail = True; ai.freeze = max(ai.freeze, 1)
         elif ft_id == 4: ai._mut1_fire_zone = True; ai.atk += 2
         elif ft_id == 5: ai._mut1_split = True; ai.atk += 1
@@ -6087,12 +6304,8 @@ def _reapply_ai_upgrade(ai, pick, ft_sel):
     elif pick == 'mutation_4':
         ai.mutation = 4; ai.atk *= 5; ai.max_hp *= 3; ai.hp = ai.max_hp; ai.speed += 2
 
-
 def main():
     try: g=Game();g.run()
     except Exception as e:
         print(f'Error: {e}');import traceback;traceback.print_exc();pygame.quit();sys.exit(1)
 if __name__=='__main__': main()
-
-
-

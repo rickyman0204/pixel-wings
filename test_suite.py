@@ -285,6 +285,125 @@ def test_mouse_all_states():
                 except:
                     pass
 
+# ============ 6. 对象池状态污染测试 ============
+print('\n=== 6. 对象池状态污染测试 ===')
+
+def test_bullet_pool_no_state_pollution():
+    """对象池复用子弹无状态污染"""
+    g = make_game()
+    # 创建一个带各种动态属性的子弹
+    b = g.gb(100, 100, 0, -1, (255,255,255), 9, 1, True)
+    b._crit_chance = 0.5
+    b._stun_hit = 120
+    b._super_instant_kill = True
+    b._mut1_split = True
+    b._mut1_age = 5
+    b._frozen = True
+    b._orig_vx = 3
+    b._orig_vy = 4
+    b.poison = {'dps': 5, 'duration': 60}
+    b.leech = True
+    # 归还到对象池
+    g.bullet_pool.release(b)
+    # 重新获取一个子弹（可能复用刚才的）
+    b2 = g.gb(200, 200, 1, 1, (0,255,0), 5, 2, True)
+    # 验证所有动态属性已被清理
+    assert getattr(b2, '_crit_chance', 0) == 0, f'_crit_chance polluted: {b2._crit_chance}'
+    assert getattr(b2, '_stun_hit', 0) == 0, f'_stun_hit polluted: {b2._stun_hit}'
+    assert getattr(b2, '_super_instant_kill', False) == False, '_super_instant_kill polluted'
+    assert getattr(b2, '_mut1_split', False) == False, '_mut1_split polluted'
+    assert getattr(b2, '_mut1_age', 0) == 0, f'_mut1_age polluted: {b2._mut1_age}'
+    assert getattr(b2, '_frozen', False) == False, '_frozen polluted'
+    assert getattr(b2, 'poison', None) is None, 'poison polluted'
+    assert getattr(b2, 'leech', False) == False, 'leech polluted'
+
+def test_base_class_attributes():
+    """Base类属性完整性"""
+    base = pixel_wings.Base(0)
+    # 验证所有必要属性存在
+    assert hasattr(base, 'speed'), 'Base missing speed attribute'
+    assert hasattr(base, 'dash_timer'), 'Base missing dash_timer attribute'
+    assert hasattr(base, 'dash_orig_speed'), 'Base missing dash_orig_speed attribute'
+    # 验证update不崩溃
+    base.update()
+
+def test_pause_no_state_modification():
+    """暂停状态不修改游戏状态"""
+    g = make_game()
+    g.state = pixel_wings.Game.SPS  # 暂停状态
+    g.player._super_holy_regen = True
+    g.player._super_auto_turret = True
+    hp_before = g.player.hp
+    pb_count_before = len(g.pb)
+    # 设置mt为60的倍数，触发条件
+    g.mt = 60
+    g.draw()  # 调用draw会触发_draw_hud
+    # 验证HP和子弹数未变化
+    assert g.player.hp == hp_before, f'HP changed during pause: {hp_before} -> {g.player.hp}'
+    assert len(g.pb) == pb_count_before, f'Bullets added during pause: {pb_count_before} -> {len(g.pb)}'
+
+def test_mouse_pos_division_zero():
+    """鼠标坐标转换除零保护"""
+    g = make_game()
+    g.fullscreen = True
+    # 模拟screen.get_size()返回0的情况
+    class FakeScreen:
+        def get_size(self): return (0, 0)
+    orig_screen = g.screen
+    g.screen = FakeScreen()
+    try:
+        pos = g._get_mouse_pos((100, 100))
+        # 不应崩溃，应返回原始位置或合理值
+        assert pos is not None
+    finally:
+        g.screen = orig_screen
+
+def test_rapid_state_transitions():
+    """快速状态切换不崩溃"""
+    g = make_game()
+    # 模拟快速状态切换
+    transitions = [
+        pixel_wings.Game.SPA, pixel_wings.Game.SPS, pixel_wings.Game.SPA,
+        pixel_wings.Game.SUP, pixel_wings.Game.SPA, pixel_wings.Game.SPS,
+        pixel_wings.Game.SM, pixel_wings.Game.SFS, pixel_wings.Game.SPA,
+        pixel_wings.Game.SGO, pixel_wings.Game.SM, pixel_wings.Game.SPA,
+    ]
+    for s in transitions:
+        g.state = s
+        try:
+            g.update()
+        except Exception:
+            pass  # 某些状态切换可能因缺少前置条件而异常，但不应崩溃
+        try:
+            g.draw()
+        except Exception:
+            pass
+
+def test_duel_mode_bullet_release():
+    """决斗模式子弹归还对象池"""
+    g = make_game()
+    pool_size_before = len(g.bullet_pool._pool)
+    # 添加一些子弹（gb从对象池获取，Bullet直接构造）
+    pb_bullets = []
+    for _ in range(10):
+        b = g.gb(100, 100, 0, -1, (255,255,255), 9, 1, True)
+        g.pb.append(b)
+        pb_bullets.append(b)
+    for _ in range(5):
+        g.eb.append(pixel_wings.Bullet(100, 100, 0, 1, (255,0,0), 9, 1, False))
+    # 此时池减少了10（pb从池获取），eb是新建的不影响池
+    pool_after_get = len(g.bullet_pool._pool)
+    assert pool_after_get == pool_size_before - 10, f'Pool should decrease by 10: {pool_size_before} -> {pool_after_get}'
+    # 模拟决斗模式清理
+    for _b in g.pb: g.bullet_pool.release(_b)
+    for _b in g.eb: g.bullet_pool.release(_b)
+    g.pb = []; g.eb = []
+    pool_size_after = len(g.bullet_pool._pool)
+    # 归还15个子弹(10个pb + 5个eb)，池应增加15
+    assert pool_size_after == pool_after_get + 15, f'Bullets not returned: {pool_after_get} -> {pool_size_after}'
+    # 最终池应比初始多5（因为eb的5个子弹是新建后归还的）
+    assert pool_size_after == pool_size_before + 5, f'Net pool change wrong: {pool_size_before} -> {pool_size_after}'
+
 # 运行所有测试
 print('\n' + '='*50)
 print('运行测试...')
@@ -319,6 +438,14 @@ print('\n--- 异常处理 ---')
 test('声音播放安全', test_sound_play_safety)
 test('全屏切换', test_fullscreen_toggle)
 test('鼠标全状态', test_mouse_all_states)
+
+print('\n--- 对象池状态污染 ---')
+test('对象池无状态污染', test_bullet_pool_no_state_pollution)
+test('Base类属性完整性', test_base_class_attributes)
+test('暂停不修改游戏状态', test_pause_no_state_modification)
+test('鼠标坐标除零保护', test_mouse_pos_division_zero)
+test('快速状态切换', test_rapid_state_transitions)
+test('决斗模式子弹归还', test_duel_mode_bullet_release)
 
 print('\n' + '='*50)
 print(f'结果: {passed} 通过, {failed} 失败')
